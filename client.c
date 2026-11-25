@@ -1,0 +1,66 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+
+#include "client.h"
+
+t_client* nouveau_client() {
+    t_client* res = malloc(sizeof(t_client));
+    res->socket = -1;
+    res->adresse_ip_pub = malloc(sizeof(struct sockaddr_in));
+    memset(res->adresse_ip_pub, 0, sizeof(*(res->adresse_ip_pub)));
+    return res;
+}
+
+void initier_connexion(t_client* le_client) {
+    // Déclaration des variables
+    char buff_addr_ip[21];
+    memset(buff_addr_ip, 0, 21 * sizeof(char));
+    unsigned int buff_port = 0;
+
+    // Demande d'informations
+    printf("Entrez l'adresse IPV4 du pub (max 20 caractères) : ");
+    scanf("%s", buff_addr_ip);
+    printf("\n");
+    printf("Entrez le port du pub : ");
+    scanf("%u", &buff_port);
+    printf("\n");
+
+    // Modification de le_client
+    le_client->socket = socket(PF_INET, SOCK_STREAM, 0);
+    if(le_client->socket == -1) {
+        fprintf(stderr, "La création d'un socket a échoué pour le client.\n");
+        exit(EXIT_FAILURE);
+    }
+    le_client->adresse_ip_pub->sin_family = AF_INET;
+    le_client->adresse_ip_pub->sin_port = htons(buff_port);
+    le_client->adresse_ip_pub->sin_addr.s_addr = inet_addr(buff_addr_ip);
+
+    // Connexion au pub
+    if(connect(le_client->socket, (struct sockaddr*)(le_client->adresse_ip_pub), sizeof(struct sockaddr_in)) != 0) {
+        close(le_client->socket);
+        fprintf(stderr, "La connextion au pub a échoué pour le client.\n");
+        exit(EXIT_FAILURE);
+    }
+    printf("Connecté au pub.\n");
+}
+
+void quitter_pub(t_client* le_client) {
+    close(le_client->socket);
+    le_client->socket = -1;
+    printf("Déconnecté du pub.\n");
+}
+
+void detruire_client(t_client** le_client) {
+    t_client* obj_a_detruire = *le_client;
+    close(obj_a_detruire->socket);
+    obj_a_detruire->socket = -1;
+    free(obj_a_detruire->adresse_ip_pub);
+    free(obj_a_detruire);
+    *le_client = NULL;
+}
+
