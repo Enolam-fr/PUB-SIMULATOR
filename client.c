@@ -64,3 +64,29 @@ void detruire_client(t_client** le_client) {
     *le_client = NULL;
 }
 
+char** demander_tables_libres(t_client* le_client) {
+    char buff_socket[256];
+    int nb_lus;
+    write(le_client->socket, "REQUEST_TABLES_LIBRES", 22);
+    nb_lus = read(le_client->socket, buff_socket, 256);
+    char** res = malloc(sizeof(char*) * 11); // max 10 tables libres
+    int res_count = 0;
+    char* current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
+    int current_ptr_count = 0;
+    int i = 0;
+    for( ; i < nb_lus ; i++) {
+        if(buff_socket[i] == ';') {
+            current_ptr[current_ptr_count] = '\0';
+            res[res_count++] = current_ptr;
+            current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
+            current_ptr_count = 0;
+        } else {
+            current_ptr[current_ptr_count++] = buff_socket[i];
+        }
+    }
+    current_ptr[current_ptr_count] = '\0';
+    res[res_count++] = current_ptr;
+    res[res_count] = NULL;
+    return res;
+}
+
