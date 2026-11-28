@@ -69,6 +69,10 @@ char** demander_tables_libres(t_client* le_client) {
     int nb_lus;
     write(le_client->socket, "REQUEST_TABLES_LIBRES", 22);
     nb_lus = read(le_client->socket, buff_socket, 256);
+    if(nb_lus <= 0) {
+        fprintf(stderr, "Erreur de socket (read) dans demander_tables_libres.\n");
+        exit(EXIT_FAILURE);
+    }
     char** res = malloc(sizeof(char*) * 11); // max 10 tables libres
     int res_count = 0;
     char* current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
@@ -78,10 +82,18 @@ char** demander_tables_libres(t_client* le_client) {
         if(buff_socket[i] == ';') {
             current_ptr[current_ptr_count] = '\0';
             res[res_count++] = current_ptr;
+            if(res_count >= 10) {
+                fprintf(stderr, "Erreur : plus de dix tables disponibles.\n");
+                exit(EXIT_FAILURE);
+            }
             current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
             current_ptr_count = 0;
         } else {
             current_ptr[current_ptr_count++] = buff_socket[i];
+            if(current_ptr_count >= 20) {
+                fprintf(stderr, "Erreur : plus de 20 caractères reçus pour une seule table.\n");
+                exit(EXIT_FAILURE);
+            }
         }
     }
     current_ptr[current_ptr_count] = '\0';
