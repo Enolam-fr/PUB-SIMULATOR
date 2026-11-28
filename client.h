@@ -11,27 +11,90 @@ typedef struct s_client {
     struct sockaddr_in* adresse_ip_pub; // l'adresse IP du Pub auquel le client est connecté
 } t_client;
 
-// Construit un nouveau client
+/**
+ * Instancie un nouveau client
+ * @param /
+ * @return un pointeur vers le t_client instancié
+ * @warning utilisation de malloc : il faut libérer le client instancié avec detruire_client après utilisation
+ */
 t_client* nouveau_client();
 
+/**
+ * Demande à l'utilisateur : 
+ * - une adresse IP
+ * - un port
+ * puis connecte son client à cette adresse précisément en créant son paramètre socket ainsi que son paramètre adresse_ip_pub.
+ * @param le_client le client à connecter
+ * @return /
+ */
 void initier_connexion(t_client* le_client);
 
+/**
+ * Déconnecte le client du pub en fermant son socket
+ * @param le_client le client à déconnecter
+ * @return /
+ */
 void quitter_pub(t_client* le_client);
 
+/**
+ * Demande au pub la liste des tables libres et renvoie cette liste
+ * @param le_client le client demandeur
+ * @return la liste des tables libres (liste de char*)
+ * @warning : utilisation de malloc : il faut libérer les char* alloués après utilisation ainsi que le tableau les contenant (c'est à dire l'ensemble des tables libres)
+ */
 char** demander_tables_libres(t_client* le_client);
 
+/**
+ * Envoie au pub la table choisie par un client pour s'installer
+ * @param le_client le_client demandeur
+ * @param table_choisie le nom de la table que le client a choisi pour s'installer
+ * @return /
+ */
 void s_installer(t_client* le_client, char* table_choisie);
 
+/**
+ * Demande au pub la liste des boissons disponibles et renvoie cette liste
+ * @param le_client le client demandeur
+ * @return la liste des boissons disponibles (liste de char*)
+ * @warning : utilisation de malloc : il faut libérer les char* alloués après utilisation ainsi que le tableau les contenant (c'est à dire l'ensemble des boissons disponibles)
+ */
 char** demander_boissons_disponibles(t_client* le_client);
 
-void appeler_serveur(t_client* le_client);
-
+/**
+ * Transmet au pub la boisson choisie par le client - qui ne sera prise en compte qu'à partir du moment où un serveur passera à la table du client
+ * @param le_client le client passant la commande
+ * @param boisson_choisie la boisson choisie par le client
+ * @return /
+ */
 void passer_commande(t_client* le_client, char* boisson_choisie);
 
+/**
+ * Appelle un serveur afin que celui-ci prenne les commandes de l'ensemble de la table
+ * @param le_client le client appelant le serveur
+ * @return /
+ */
+void appeler_serveur(t_client* le_client);
+
+/**
+ * Envoie un message dans le salon de discussion de la table
+ * @param le_client le client envoyant le message
+ * @param le_message le message à envoyer
+ * @return /
+ */
 void discuter(t_client* le_client, char* le_message);
 
+/**
+ * Ecris un message dans la sortie standard confirmant que le client a bien reçu sa commande
+ * @param le_client le client recevant sa commande
+ * @return /
+ */
 void recevoir_commande(t_client* le_client);
 
+/**
+ * Libère le client en mémoire et remet son pointeur à NULL
+ * @param le_client un pointeur vers un pointeur vers un client à détruire en mémoire
+ * @return /
+ */
 void detruire_client(t_client** le_client);
 
 #endif
