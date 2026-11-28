@@ -65,14 +65,19 @@ void detruire_client(t_client** le_client) {
 }
 
 char** demander_tables_libres(t_client* le_client) {
+    // Envoi de la requête au pub
     char buff_socket[256];
     int nb_lus;
     write(le_client->socket, "REQUEST_TABLES_LIBRES", 22);
+
+    // Récupération de la réponse brute du pib dans un buffer
     nb_lus = read(le_client->socket, buff_socket, 256);
     if(nb_lus <= 0) {
         fprintf(stderr, "Erreur de socket (read) dans demander_tables_libres.\n");
         exit(EXIT_FAILURE);
     }
+
+    // Gros bloc dont l'unique fonction est de transformer la réponse brute du serveur en une liste de chaines de caractères qui est un format plus pratique à traiter ("T1;T2;TABLE;TOTO" -> ["T1", "T2", "TABLE", "TOTO"]) - ainsi que de renvoyer le résultat obtenu
     char** res = malloc(sizeof(char*) * 11); // max 10 tables libres
     int res_count = 0;
     char* current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
