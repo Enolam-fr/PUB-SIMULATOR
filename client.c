@@ -70,7 +70,7 @@ char** demander_tables_libres(t_client* le_client) {
     int nb_lus;
     write(le_client->socket, "REQUEST_TABLES_LIBRES", 22);
 
-    // Récupération de la réponse brute du pib dans un buffer
+    // Récupération de la réponse brute du pub dans un buffer
     nb_lus = read(le_client->socket, buff_socket, 256);
     if(nb_lus <= 0) {
         fprintf(stderr, "Erreur de socket (read) dans demander_tables_libres.\n");
@@ -105,5 +105,39 @@ char** demander_tables_libres(t_client* le_client) {
     res[res_count++] = current_ptr;
     res[res_count] = NULL;
     return res;
+}
+
+void s_installer(t_client* le_client, char* table_choisie) {
+    // Verification de table_choisie
+    if(table_choisie == NULL) {
+        fprintf(stderr, "Impossible de s'installer : veuillez renseigner une table valide.\n");
+        return;
+    }
+
+    // Initialisation des variables
+    char buff_socket[256];
+    int nb_lus;
+    char* msg_installation = malloc(22 + strlen(table_choisie));
+    strcpy(msg_installation, "REQUEST_INSTALLATION:");
+    strcat(msg_installation, table_choisie);
+
+    // Envoi d'un message d'installation au pub
+    write(le_client->socket, msg_installation, strlen(msg_installation));
+    printf("En attente d'installation...\n");
+
+    // Récupération de la réponse et confirmation
+    nb_lus = read(le_client->socket, buff_socket, 256);
+    if(nb_lus <= 0) {
+        fprintf(stderr, "Erreur de socket (read) dans s_installer.\n");
+        exit(EXIT_FAILURE);
+    }
+    if(strncmp(buff_socket, "OK", 2) == 0) {
+        printf("Installé à la table %s\n", table_choisie);
+    } else {
+        fprintf(stderr, "Impossible de s'installer à la table choisie. Veuillez choisir une autre table.\n");
+    }
+
+    // Libération des ressources
+    free(msg_installation);
 }
 
