@@ -9,7 +9,7 @@
 
 
 t_pub* nouveau_pub(unsigned int port){
-    t_pub* mon_pub = malloc(sizeof(struct t_pub));
+    t_pub* mon_pub = malloc(sizeof(t_pub));
     if(mon_pub == NULL){
         fprintf(stderr,"Allocation de mémoire du pub échouée.");
         exit(EXIT_FAILURE);
@@ -33,6 +33,7 @@ t_pub* nouveau_pub(unsigned int port){
         fermer_pub(mon_pub);
         exit(EXIT_FAILURE);
     }
+    printf("Ouverture du pub ! \n");
     return mon_pub;
 }
 
@@ -40,6 +41,7 @@ t_pub* nouveau_pub(unsigned int port){
 void ouvrir_pub(t_pub* le_pub){
     listen(le_pub->socket_accueil,8); // écoute dans le tuyau
     int client = accept(le_pub->socket_accueil,NULL,NULL); // attend un connexion
+    printf("En attente de clients.");
     if(client < 0){
         fprintf(stderr,"Echec de connexion du client vers le serveur (côté serveur)\n");
         exit(EXIT_FAILURE);
@@ -48,9 +50,15 @@ void ouvrir_pub(t_pub* le_pub){
     recevoir_client((void*) client);
 }
 
-void fermer_pub(t_pub* le_pub){
-    le_pub->socket_accueil = -1;
-    le_pub->
+
+void fermer_pub(t_pub* pub) {
+    if (pub != NULL) {
+        close(pub->socket_accueil);
+        free(pub);
+    }
 }
 
-
+void* recevoir_client(void* socket_client) {
+    printf("En construction...");
+    return NULL;
+}
