@@ -141,3 +141,46 @@ void s_installer(t_client* le_client, char* table_choisie) {
     free(msg_installation);
 }
 
+char** demander_boissons_disponibles(t_client* le_client) {
+    // Envoi de la requête au pub
+    char buff_socket[256];
+    int nb_lus;
+    write(le_client->socket, "REQUEST_BOISSONS_DISPO", 23);
+
+    // Récupération de la réponse brute du pub dans un buffer
+    nb_lus = read(le_client->socket, buff_socket, 256);
+    if(nb_lus <= 0) {
+        fprintf(stderr, "Erreur de socket (read) dans demander_boissons_disponibles.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // Gros bloc dont l'unique fonction est de transformer la réponse brute du serveur en une liste de chaines de caractères qui est un format plus pratique à traiter ("COCA;PEPSI;EAU;SPRITE" -> ["COCA", "PEPSI", "EAU", "SPRITE"]) - ainsi que de renvoyer le résultat obtenu
+    char** res = malloc(sizeof(char*) * 11); // max 10 boissons différentes
+    int res_count = 0;
+    char* current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de boisson
+    int current_ptr_count = 0;
+    int i = 0;
+    for( ; i < nb_lus ; i++) {
+        if(buff_socket[i] == ';') {
+            current_ptr[current_ptr_count] = '\0';
+            res[res_count++] = current_ptr;
+            if(res_count >= 10) {
+                fprintf(stderr, "Erreur : plus de dix boissons disponibles.\n");
+                exit(EXIT_FAILURE);
+            }
+            current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de boisson
+            current_ptr_count = 0;
+        } else {
+            current_ptr[current_ptr_count++] = buff_socket[i];
+            if(current_ptr_count >= 20) {
+                fprintf(stderr, "Erreur : plus de 20 caractères reçus pour une seule boisson.\n");
+                exit(EXIT_FAILURE);
+            }
+        }
+    }
+    current_ptr[current_ptr_count] = '\0';
+    res[res_count++] = current_ptr;
+    res[res_count] = NULL;
+    return res;
+}
+
