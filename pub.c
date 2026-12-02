@@ -1,0 +1,56 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include "pub.h"
+
+
+t_pub* nouveau_pub(unsigned int port){
+    t_pub* mon_pub = malloc(sizeof(struct t_pub));
+    if(mon_pub == NULL){
+        fprintf(stderr,"Allocation de mémoire du pub échouée.");
+        exit(EXIT_FAILURE);
+    }
+
+    mon_pub->socket_accueil = socket(PF_INET,SOCK_STREAM,0);
+
+    if(mon_pub->socket_accueil == -1){
+        fprintf(stderr,"Ouverture du socket pub échouée.");
+        exit(EXIT_FAILURE);
+    }
+    mon_pub->port = port;
+
+    mon_pub->adresse_ip.sin_addr.s_addr = INADDR_ANY; // Il écoutera partout comme ça
+    mon_pub->adresse_ip.sin_family = AF_INET;
+    mon_pub->adresse_ip.sin_port = htons(port);
+
+    int liaison = bind(mon_pub->socket_accueil,(struct sockaddr *)(&(mon_pub->adresse_ip)),sizeof(mon_pub->adresse_ip));
+    if (liaison < 0){
+        fprintf(stderr,"Erreur de liaison port / adresse IP du serveur");
+        fermer_pub(mon_pub);
+        exit(EXIT_FAILURE);
+    }
+    return mon_pub;
+}
+
+
+void ouvrir_pub(t_pub* le_pub){
+    listen(le_pub->socket_accueil,8); // écoute dans le tuyau
+    int client = accept(le_pub->socket_accueil,NULL,NULL); // attend un connexion
+    if(client < 0){
+        fprintf(stderr,"Echec de connexion du client vers le serveur (côté serveur)\n");
+        exit(EXIT_FAILURE);
+    }
+    printf("Un nouveau client est entré.\n");
+    recevoir_client((void*) client);
+}
+
+void fermer_pub(t_pub* le_pub){
+    le_pub->socket_accueil = -1;
+    le_pub->
+}
+
+
