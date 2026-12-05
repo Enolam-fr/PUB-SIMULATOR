@@ -20,12 +20,15 @@ typedef struct s_pub {
  */
 t_pub* nouveau_pub(unsigned int port);
 
+
 /**
- * Ouvre le pub (serveur) et le met en écoute des connexions entrantes.
+ * Ouvre le pub (serveur) et le met en écoute des connexions entrantes en attente d'un client. Une fois connecté il déclenche recevoir_client().
  *
  * @param le_pub Pointeur vers le serveur à ouvrir.
  */
 void ouvrir_pub(t_pub* le_pub);
+
+
 
 /**
  * Attend et réceptionne la connexion d'un client.
@@ -37,6 +40,8 @@ void ouvrir_pub(t_pub* le_pub);
  */
 void* recevoir_client(void* socket_client);
 
+void* recevoir_client_thread(void* le_pub);
+
 /**
  * Ferme le serveur et libère les ressources associées.
  *
@@ -45,4 +50,4 @@ void* recevoir_client(void* socket_client);
 void fermer_pub(t_pub* le_pub);
 
 
-#endif*
+#endif

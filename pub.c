@@ -41,7 +41,7 @@ t_pub* nouveau_pub(unsigned int port){
 void ouvrir_pub(t_pub* le_pub){
     printf("Je m'apprête à attendre un client\n");
     listen(le_pub->socket_accueil,8); // écoute dans le tuyau
-    int client = accept(le_pub->socket_accueil,NULL,NULL); // attend un connexion
+    long int client = accept(le_pub->socket_accueil,NULL,NULL); // attend un connexion
     printf("En attente de clients. \n");
     if(client < 0){
         fprintf(stderr,"Echec de connexion du client vers le serveur (côté serveur)\n");
@@ -60,6 +60,8 @@ void fermer_pub(t_pub* pub) {
 }
 
 void* recevoir_client(void* socket_client) {
+    long int mon_socket = (long int) socket_client;
+    
     printf("En construction...");
     return NULL;
 }

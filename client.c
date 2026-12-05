@@ -64,6 +64,36 @@ void detruire_client(t_client** le_client) {
     *le_client = NULL;
 }
 
+char** transfomer_reponse(char* response_serveur, int nb_lus){
+    char** res = malloc(sizeof(char*) * 11); // max 10 tables libres
+    int res_count = 0;
+    char* current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
+    int current_ptr_count = 0;
+    int i = 0;
+    for( ; i < nb_lus ; i++) {
+        if(response_serveur[i] == ';') {
+            current_ptr[current_ptr_count] = '\0';
+            res[res_count++] = current_ptr;
+            if(res_count >= 10) {
+                fprintf(stderr, "Erreur : plus de dix éléments disponibles.\n");
+                exit(EXIT_FAILURE);
+            }
+            current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
+            current_ptr_count = 0;
+        } else {
+            current_ptr[current_ptr_count++] = response_serveur[i];
+            if(current_ptr_count >= 20) {
+                fprintf(stderr, "Erreur : plus de 20 caractères reçus pour un seul éléments.\n");
+                exit(EXIT_FAILURE);
+            }
+        }
+    }
+    current_ptr[current_ptr_count] = '\0';
+    res[res_count++] = current_ptr;
+    res[res_count] = NULL;
+    return res;
+}
+
 char** demander_tables_libres(t_client* le_client) {
     // Envoi de la requête au pub
     char buff_socket[256];
@@ -76,35 +106,11 @@ char** demander_tables_libres(t_client* le_client) {
         fprintf(stderr, "Erreur de socket (read) dans demander_tables_libres.\n");
         exit(EXIT_FAILURE);
     }
+    printf("Demande de table disponible.");
+    //  Anciennement la place du gros bloc qui transformait la réponse du serveur en quelque chose qu'on savait lire et utiliser.
+    char** reponse_formate = transfomer_reponse(buff_socket,nb_lus);
 
-    // Gros bloc dont l'unique fonction est de transformer la réponse brute du serveur en une liste de chaines de caractères qui est un format plus pratique à traiter ("T1;T2;TABLE;TOTO" -> ["T1", "T2", "TABLE", "TOTO"]) - ainsi que de renvoyer le résultat obtenu
-    char** res = malloc(sizeof(char*) * 11); // max 10 tables libres
-    int res_count = 0;
-    char* current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
-    int current_ptr_count = 0;
-    int i = 0;
-    for( ; i < nb_lus ; i++) {
-        if(buff_socket[i] == ';') {
-            current_ptr[current_ptr_count] = '\0';
-            res[res_count++] = current_ptr;
-            if(res_count >= 10) {
-                fprintf(stderr, "Erreur : plus de dix tables disponibles.\n");
-                exit(EXIT_FAILURE);
-            }
-            current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de table
-            current_ptr_count = 0;
-        } else {
-            current_ptr[current_ptr_count++] = buff_socket[i];
-            if(current_ptr_count >= 20) {
-                fprintf(stderr, "Erreur : plus de 20 caractères reçus pour une seule table.\n");
-                exit(EXIT_FAILURE);
-            }
-        }
-    }
-    current_ptr[current_ptr_count] = '\0';
-    res[res_count++] = current_ptr;
-    res[res_count] = NULL;
-    return res;
+    return reponse_formate;
 }
 
 void s_installer(t_client* le_client, char* table_choisie) {
@@ -153,34 +159,9 @@ char** demander_boissons_disponibles(t_client* le_client) {
         fprintf(stderr, "Erreur de socket (read) dans demander_boissons_disponibles.\n");
         exit(EXIT_FAILURE);
     }
-
-    // Gros bloc dont l'unique fonction est de transformer la réponse brute du serveur en une liste de chaines de caractères qui est un format plus pratique à traiter ("COCA;PEPSI;EAU;SPRITE" -> ["COCA", "PEPSI", "EAU", "SPRITE"]) - ainsi que de renvoyer le résultat obtenu
-    char** res = malloc(sizeof(char*) * 11); // max 10 boissons différentes
-    int res_count = 0;
-    char* current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de boisson
-    int current_ptr_count = 0;
-    int i = 0;
-    for( ; i < nb_lus ; i++) {
-        if(buff_socket[i] == ';') {
-            current_ptr[current_ptr_count] = '\0';
-            res[res_count++] = current_ptr;
-            if(res_count >= 10) {
-                fprintf(stderr, "Erreur : plus de dix boissons disponibles.\n");
-                exit(EXIT_FAILURE);
-            }
-            current_ptr = malloc(sizeof(char) * 21); // 20 caracteres max par nom de boisson
-            current_ptr_count = 0;
-        } else {
-            current_ptr[current_ptr_count++] = buff_socket[i];
-            if(current_ptr_count >= 20) {
-                fprintf(stderr, "Erreur : plus de 20 caractères reçus pour une seule boisson.\n");
-                exit(EXIT_FAILURE);
-            }
-        }
-    }
-    current_ptr[current_ptr_count] = '\0';
-    res[res_count++] = current_ptr;
-    res[res_count] = NULL;
-    return res;
+    printf("Demande de boisson disponible.");
+    //  Anciennement la place du gros bloc qui transformait la réponse du serveur en quelque chose qu'on savait lire et utiliser.
+    char** reponse_formate = transfomer_reponse(buff_socket,nb_lus);
+    return reponse_formate;
 }
 
