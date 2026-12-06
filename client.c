@@ -82,9 +82,7 @@ char** demander_tables_libres(t_client* le_client) {
     printf("Demande de table disponible.");
 
     // Transformation de la réponse brute du serveur en quelque chose qu'on sait lire et utiliser.
-    char** reponse_formate = decouper_msg_serveur(buff_socket, nb_lus, SEPARATEUR);
-
-    return reponse_formate;
+    return decouper_msg_serveur(buff_socket, nb_lus, SEPARATEUR);
 }
 
 void s_installer(t_client* le_client, char* table_choisie) {
@@ -136,8 +134,38 @@ char** demander_boissons_disponibles(t_client* le_client) {
     printf("Demande de boisson disponible.");
 
     // Transformation de la réponse brute du serveur en quelque chose qu'on sait lire et utiliser.
-    char** reponse_formate = decouper_msg_serveur(buff_socket, nb_lus, SEPARATEUR);
-
-    return reponse_formate;
+    return decouper_msg_serveur(buff_socket, nb_lus, SEPARATEUR);
 }
 
+void passer_commande(t_client* le_client, char* boisson_choisie) {
+    // Verification de boisson_choisie
+    if(boisson_choisie == NULL) {
+        fprintf(stderr, "Impossible de passer commande : veuillez renseigner une boisson valide.\n");
+        return;
+    }
+
+    // Initialisation des variables
+    char buff_socket[256];
+    int nb_lus;
+    char* msg_commande = malloc(18 + strlen(boisson_choisie));
+    strcpy(msg_commande, "REQUEST_COMMANDE:");
+    strcat(msg_commande, boisson_choisie);
+
+    // Envoi d'un message d'installation au pub
+    write(le_client->socket, msg_commande, strlen(msg_commande));
+
+    // Récupération de la réponse et confirmation
+    nb_lus = read(le_client->socket, buff_socket, 256);
+    if(nb_lus <= 0) {
+        fprintf(stderr, "Erreur de socket (read) dans passer_commande.\n");
+        exit(EXIT_FAILURE);
+    }
+    if(strncmp(buff_socket, "OK", 2) == 0) {
+        printf("Commande %s déposée. Elle reste sur la table en attendant qu'un serveur arrive.\n", boisson_choisie);
+    } else {
+        fprintf(stderr, "Impossible de commander la boisson choisie. Veuillez commander une autre boisson.\n");
+    }
+
+    // Libération des ressources
+    free(msg_commande);
+}
