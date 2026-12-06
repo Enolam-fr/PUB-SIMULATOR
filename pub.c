@@ -62,6 +62,6 @@ void fermer_pub(t_pub* pub) {
 void* recevoir_client(void* socket_client) {
     long int mon_socket = (long int) socket_client;
     
-    printf("En construction...");
+    printf("En construction... (mon_socket : %ld)", mon_socket);
     return NULL;
 }
