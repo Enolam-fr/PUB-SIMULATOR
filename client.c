@@ -169,3 +169,26 @@ void passer_commande(t_client* le_client, char* boisson_choisie) {
     // Libération des ressources
     free(msg_commande);
 }
+
+void appeler_serveur(t_client* le_client) {
+    // Envoi de la requête au pub
+    char buff_socket[256];
+    int nb_lus;
+    write(le_client->socket, "REQUEST_SERVEUR", 16);
+
+    // Récupération de la réponse
+    nb_lus = read(le_client->socket, buff_socket, 256);
+    if(nb_lus <= 0) {
+        fprintf(stderr, "Erreur de socket (read) dans appeler_serveur.\n");
+        exit(EXIT_FAILURE);
+    }
+    if(strncmp(buff_socket, "OK", 2) == 0) {
+        printf("Le serveur est passé et a bien pris toutes les commandes. Celles-ci arriveront dans quelques instants.\n");
+    } else if(strncmp(buff_socket, "PAS_ASSEZ_DE_COMMANDES", 22) == 0) {
+        fprintf(stderr, "L'ensemble de la table n'a pas commandé, veuillez tous choisir une boisson puis rappeler un serveur.\n");
+    } else if(strncmp(buff_socket, "NON_DISPONIBLE", 14) == 0) {
+        fprintf(stderr, "Aucun serveur disponible actuellement. Veuillez réessayer plus tard.\n");
+    } else {
+        fprintf(stderr, "Impossible d'appeler un serveur. Veuillez réessayer plus tard.\n");
+    }
+}
