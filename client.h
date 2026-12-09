@@ -43,6 +43,11 @@ void quitter_pub(t_client* le_client);
  */
 void demander_tables_libres(t_client* le_client);
 
+/**
+ * Affiche la liste des tables libres du pub d'une manière claire pour l'utilisateur dans la sortie standard
+ * @param reponse la liste des tables libres sous forme de gros bloc de texte séparé par des ';'
+ * @return /
+ */
 void recevoir_tables_libres(char* reponse);
 
 /**
@@ -53,6 +58,11 @@ void recevoir_tables_libres(char* reponse);
  */
 void s_installer(t_client* le_client, char* table_choisie);
 
+/**
+ * Affiche dans la sortie standard si oui ou non l'installation sur la table choisie a réussi
+ * @param reponse la reponse du serveur
+ * @return /
+ */
 void recevoir_reponse_installation(char* reponse);
 
 /**
@@ -62,6 +72,11 @@ void recevoir_reponse_installation(char* reponse);
  */
 void demander_boissons_disponibles(t_client* le_client);
 
+/**
+ * Affiche la liste des boissons disponibles du pub d'une manière claire pour l'utilisateur dans la sortie standard
+ * @param reponse la liste des boissons disponibles sous forme de gros bloc de texte séparé par des ';'
+ * @return /
+ */
 void recevoir_boissons_disponibles(char* reponse);
 
 /**
@@ -72,6 +87,11 @@ void recevoir_boissons_disponibles(char* reponse);
  */
 void passer_commande(t_client* le_client, char* boisson_choisie);
 
+/**
+ * Affiche la réponse du pub au passage d'une commande dans la sortie standard
+ * @param reponse la reponse du pub
+ * @return /
+ */
 void recevoir_reponse_commande(char* reponse);
 
 /**
@@ -81,6 +101,11 @@ void recevoir_reponse_commande(char* reponse);
  */
 void appeler_serveur(t_client* le_client);
 
+/**
+ * Affiche la reponse du pub à l'appel d'un serveur dans la sortie standard
+ * @param reponse la reponse du pub
+ * @return /
+ */
 void recevoir_reponse_appel_serveur(char* reponse);
 
 /**
