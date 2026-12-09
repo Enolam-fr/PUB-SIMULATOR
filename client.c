@@ -192,3 +192,21 @@ void appeler_serveur(t_client* le_client) {
         fprintf(stderr, "Impossible d'appeler un serveur. Veuillez réessayer plus tard.\n");
     }
 }
+
+void discuter(t_client* le_client, char* le_message) {
+    char* msg_chat = malloc(9 + strlen(le_message));
+    strcpy(msg_chat, "MESSAGE:");
+    strcat(msg_chat, le_message);
+    write(le_client->socket, msg_chat, strlen(msg_chat));
+    free(msg_chat);
+}
+
+void recevoir_message(char* le_message) {
+    printf("DISCUSSION - %s\n", le_message);
+}
+
+void recevoir_commande(char* la_commande) {
+    printf("Commande %s reçue !\n", la_commande);
+}
+
+

@@ -84,11 +84,18 @@ void appeler_serveur(t_client* le_client);
 void discuter(t_client* le_client, char* le_message);
 
 /**
- * Ecris un message dans la sortie standard confirmant que le client a bien reçu sa commande
- * @param le_client le client recevant sa commande
+ * Ecris le message reçu du salon de dicussion dans la sortie standart
+ * @param le_message le message reçu
  * @return /
  */
-void recevoir_commande(t_client* le_client);
+void recevoir_message(char* le_message);
+
+/**
+ * Ecris un message dans la sortie standard confirmant que le client a bien reçu sa commande
+ * @param la_commande la commande reçue
+ * @return /
+ */
+void recevoir_commande(char* la_commande);
 
 /**
  * Libère le client en mémoire et remet son pointeur à NULL
