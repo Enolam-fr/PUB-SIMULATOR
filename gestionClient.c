@@ -38,7 +38,7 @@ void* ecouter_sans_interruption(void* le_client_sans_type) {
             recevoir_reponse_installation(buff_reception_messages + 13);
         }
         else {
-            fprintf(stderr, "Message non-interpretable reçu du serveur.\n");
+            printf("Message du Pub : %s\n", buff_reception_messages);
         }
     }
 }
