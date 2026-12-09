@@ -58,31 +58,26 @@ void quitter_pub(t_client* le_client) {
     printf("Déconnecté du pub.\n");
 }
 
-void detruire_client(t_client** le_client) {
-    t_client* obj_a_detruire = *le_client;
-    close(obj_a_detruire->socket);
-    obj_a_detruire->socket = -1;
-    free(obj_a_detruire->adresse_ip_pub);
-    free(obj_a_detruire);
-    *le_client = NULL;
+void demander_tables_libres(t_client* le_client) {
+    // Envoi de la requête au pub
+    write(le_client->socket, "REQUEST_TABLES_LIBRES", 22);
 }
 
-char** demander_tables_libres(t_client* le_client) {
-    // Envoi de la requête au pub
-    char buff_socket[256];
-    int nb_lus;
-    write(le_client->socket, "REQUEST_TABLES_LIBRES", 22);
-
-    // Récupération de la réponse brute du pub dans un buffer
-    nb_lus = read(le_client->socket, buff_socket, 256);
-    if(nb_lus <= 0) {
-        fprintf(stderr, "Erreur de socket (read) dans demander_tables_libres.\n");
-        exit(EXIT_FAILURE);
-    }
-    printf("Demande de table disponible.");
-
+void recevoir_tables_libres(char* reponse) {
     // Transformation de la réponse brute du serveur en quelque chose qu'on sait lire et utiliser.
-    return decouper_msg_serveur(buff_socket, nb_lus, SEPARATEUR);
+    char** les_tables = decouper_msg_serveur(reponse, strlen(reponse), SEPARATEUR);
+
+    // Affichage des tables
+    printf("Tables libres : \n");
+    for(char** ma_tete = les_tables ; *ma_tete != NULL ; ma_tete++)  {
+        printf(" - %s\n", *ma_tete);
+    }
+
+    // Libération des ressources
+    for(char** ma_tete = les_tables ; *ma_tete != NULL ; ma_tete++)  {
+        free(*ma_tete);
+    }
+    free(les_tables);
 }
 
 void s_installer(t_client* le_client, char* table_choisie) {
@@ -93,8 +88,6 @@ void s_installer(t_client* le_client, char* table_choisie) {
     }
 
     // Initialisation des variables
-    char buff_socket[256];
-    int nb_lus;
     char* msg_installation = malloc(22 + strlen(table_choisie));
     strcpy(msg_installation, "REQUEST_INSTALLATION:");
     strcat(msg_installation, table_choisie);
@@ -103,38 +96,38 @@ void s_installer(t_client* le_client, char* table_choisie) {
     write(le_client->socket, msg_installation, strlen(msg_installation));
     printf("En attente d'installation...\n");
 
-    // Récupération de la réponse et confirmation
-    nb_lus = read(le_client->socket, buff_socket, 256);
-    if(nb_lus <= 0) {
-        fprintf(stderr, "Erreur de socket (read) dans s_installer.\n");
-        exit(EXIT_FAILURE);
-    }
-    if(strncmp(buff_socket, "OK", 2) == 0) {
-        printf("Installé à la table %s\n", table_choisie);
-    } else {
-        fprintf(stderr, "Impossible de s'installer à la table choisie. Veuillez choisir une autre table.\n");
-    }
-
     // Libération des ressources
     free(msg_installation);
 }
 
-char** demander_boissons_disponibles(t_client* le_client) {
-    // Envoi de la requête au pub
-    char buff_socket[256];
-    int nb_lus;
-    write(le_client->socket, "REQUEST_BOISSONS_DISPO", 23);
-
-    // Récupération de la réponse brute du pub dans un buffer
-    nb_lus = read(le_client->socket, buff_socket, 256);
-    if(nb_lus <= 0) {
-        fprintf(stderr, "Erreur de socket (read) dans demander_boissons_disponibles.\n");
-        exit(EXIT_FAILURE);
+void recevoir_reponse_installation(char* reponse) {
+    if(strncmp(reponse, "OK", 2) == 0) {
+        printf("Installé à la table %s\n", reponse + 3);
+    } else {
+        fprintf(stderr, "Impossible de s'installer à la table choisie. Veuillez choisir une autre table.\n");
     }
-    printf("Demande de boisson disponible.");
+}
 
+void demander_boissons_disponibles(t_client* le_client) {
+    // Envoi de la requête au pub
+    write(le_client->socket, "REQUEST_BOISSONS_DISPO", 23);
+}
+
+void recevoir_boissons_disponibles(char* reponse) {
     // Transformation de la réponse brute du serveur en quelque chose qu'on sait lire et utiliser.
-    return decouper_msg_serveur(buff_socket, nb_lus, SEPARATEUR);
+    char** les_boissons = decouper_msg_serveur(reponse, strlen(reponse), SEPARATEUR);
+
+    // Affichage des boissons
+    printf("Boissons disponibles : \n");
+    for(char** ma_tete = les_boissons ; *ma_tete != NULL ; ma_tete++)  {
+        printf(" - %s\n", *ma_tete);
+    }
+
+    // Libération des ressources
+    for(char** ma_tete = les_boissons ; *ma_tete != NULL ; ma_tete++)  {
+        free(*ma_tete);
+    }
+    free(les_boissons);
 }
 
 void passer_commande(t_client* le_client, char* boisson_choisie) {
@@ -145,8 +138,6 @@ void passer_commande(t_client* le_client, char* boisson_choisie) {
     }
 
     // Initialisation des variables
-    char buff_socket[256];
-    int nb_lus;
     char* msg_commande = malloc(18 + strlen(boisson_choisie));
     strcpy(msg_commande, "REQUEST_COMMANDE:");
     strcat(msg_commande, boisson_choisie);
@@ -154,39 +145,29 @@ void passer_commande(t_client* le_client, char* boisson_choisie) {
     // Envoi d'un message d'installation au pub
     write(le_client->socket, msg_commande, strlen(msg_commande));
 
-    // Récupération de la réponse et confirmation
-    nb_lus = read(le_client->socket, buff_socket, 256);
-    if(nb_lus <= 0) {
-        fprintf(stderr, "Erreur de socket (read) dans passer_commande.\n");
-        exit(EXIT_FAILURE);
-    }
-    if(strncmp(buff_socket, "OK", 2) == 0) {
-        printf("Commande %s déposée. Elle reste sur la table en attendant qu'un serveur arrive.\n", boisson_choisie);
-    } else {
-        fprintf(stderr, "Impossible de commander la boisson choisie. Veuillez commander une autre boisson.\n");
-    }
-
     // Libération des ressources
     free(msg_commande);
 }
 
+void recevoir_reponse_commande(char* reponse) {
+    if(strncmp(reponse, "OK", 2) == 0) {
+        printf("Commande déposée. Elle reste sur la table en attendant qu'un serveur arrive.\n");
+    } else {
+        fprintf(stderr, "Impossible de commander la boisson choisie. Veuillez commander une autre boisson.\n");
+    }
+}
+
 void appeler_serveur(t_client* le_client) {
     // Envoi de la requête au pub
-    char buff_socket[256];
-    int nb_lus;
     write(le_client->socket, "REQUEST_SERVEUR", 16);
+}
 
-    // Récupération de la réponse
-    nb_lus = read(le_client->socket, buff_socket, 256);
-    if(nb_lus <= 0) {
-        fprintf(stderr, "Erreur de socket (read) dans appeler_serveur.\n");
-        exit(EXIT_FAILURE);
-    }
-    if(strncmp(buff_socket, "OK", 2) == 0) {
+void recevoir_reponse_appel_serveur(char* reponse) {
+    if(strncmp(reponse, "OK", 2) == 0) {
         printf("Le serveur est passé et a bien pris toutes les commandes. Celles-ci arriveront dans quelques instants.\n");
-    } else if(strncmp(buff_socket, "PAS_ASSEZ_DE_COMMANDES", 22) == 0) {
+    } else if(strncmp(reponse, "PAS_ASSEZ_DE_COMMANDES", 22) == 0) {
         fprintf(stderr, "L'ensemble de la table n'a pas commandé, veuillez tous choisir une boisson puis rappeler un serveur.\n");
-    } else if(strncmp(buff_socket, "NON_DISPONIBLE", 14) == 0) {
+    } else if(strncmp(reponse, "NON_DISPONIBLE", 14) == 0) {
         fprintf(stderr, "Aucun serveur disponible actuellement. Veuillez réessayer plus tard.\n");
     } else {
         fprintf(stderr, "Impossible d'appeler un serveur. Veuillez réessayer plus tard.\n");
@@ -209,4 +190,12 @@ void recevoir_commande(char* la_commande) {
     printf("Commande %s reçue !\n", la_commande);
 }
 
+void detruire_client(t_client** le_client) {
+    t_client* obj_a_detruire = *le_client;
+    close(obj_a_detruire->socket);
+    obj_a_detruire->socket = -1;
+    free(obj_a_detruire->adresse_ip_pub);
+    free(obj_a_detruire);
+    *le_client = NULL;
+}
 

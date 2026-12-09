@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
+
+#include "gestionClient.h"
 #include "client.h"
 #include "pub.h"
 

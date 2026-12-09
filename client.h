@@ -37,12 +37,13 @@ void initier_connexion(t_client* le_client);
 void quitter_pub(t_client* le_client);
 
 /**
- * Demande au pub la liste des tables libres et renvoie cette liste
+ * Demande au pub la liste des tables libres
  * @param le_client le client demandeur
- * @return la liste des tables libres (liste de char*)
- * @warning : utilisation de malloc : il faut libérer les char* alloués après utilisation ainsi que le tableau les contenant (c'est à dire l'ensemble des tables libres)
+ * @return /
  */
-char** demander_tables_libres(t_client* le_client);
+void demander_tables_libres(t_client* le_client);
+
+void recevoir_tables_libres(char* reponse);
 
 /**
  * Envoie au pub la table choisie par un client pour s'installer
@@ -52,13 +53,16 @@ char** demander_tables_libres(t_client* le_client);
  */
 void s_installer(t_client* le_client, char* table_choisie);
 
+void recevoir_reponse_installation(char* reponse);
+
 /**
- * Demande au pub la liste des boissons disponibles et renvoie cette liste
+ * Demande au pub la liste des boissons disponibles
  * @param le_client le client demandeur
- * @return la liste des boissons disponibles (liste de char*)
- * @warning : utilisation de malloc : il faut libérer les char* alloués après utilisation ainsi que le tableau les contenant (c'est à dire l'ensemble des boissons disponibles)
+ * @return /
  */
-char** demander_boissons_disponibles(t_client* le_client);
+void demander_boissons_disponibles(t_client* le_client);
+
+void recevoir_boissons_disponibles(char* reponse);
 
 /**
  * Transmet au pub la boisson choisie par le client - qui ne sera prise en compte qu'à partir du moment où un serveur passera à la table du client
@@ -68,12 +72,16 @@ char** demander_boissons_disponibles(t_client* le_client);
  */
 void passer_commande(t_client* le_client, char* boisson_choisie);
 
+void recevoir_reponse_commande(char* reponse);
+
 /**
  * Appelle un serveur afin que celui-ci prenne les commandes de l'ensemble de la table
  * @param le_client le client appelant le serveur
  * @return /
  */
 void appeler_serveur(t_client* le_client);
+
+void recevoir_reponse_appel_serveur(char* reponse);
 
 /**
  * Envoie un message dans le salon de discussion de la table
