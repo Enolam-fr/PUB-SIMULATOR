@@ -5,7 +5,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
-#include "pub.h"
+#include "../include/pub.h"
 
 
 t_pub* nouveau_pub(unsigned int port){
@@ -61,7 +61,6 @@ void fermer_pub(t_pub* pub) {
 
 void* recevoir_client(void* socket_client) {
     long int mon_socket = (long int) socket_client;
-    
     printf("En construction... (mon_socket : %ld)", mon_socket);
     return NULL;
 }

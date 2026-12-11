@@ -1,22 +1,22 @@
 opt = -c -Wall -Wextra
 
-main.exe : main.o client.o pub.o utils.o gestionClient.o
-	gcc -o main.exe main.o client.o pub.o utils.o gestionClient.o
+main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/utils.o ./build/gestionClient.o
+	gcc -o main.exe ./build/main.o ./build/client.o ./build/pub.o ./build/utils.o ./build/gestionClient.o
 
-main.o : main.c
-	gcc ${opt} main.c
+./build/main.o : ./src/main.c
+	gcc ${opt} ./src/main.c -o ./build/main.o
 
-pub.o : pub.c pub.h utils.h
-	gcc ${opt} pub.c
+./build/pub.o : ./src/pub.c ./include/pub.h ./include/utils.h
+	gcc ${opt} ./src/pub.c -o ./build/pub.o 
+ 
+./build/client.o : ./src/client.c ./include/client.h ./include/utils.h
+	gcc ${opt} ./src/client.c -o ./build/client.o
 
-client.o : client.c client.h utils.h
-	gcc ${opt} client.c
+./build/gestionClient.o : ./src/gestionClient.c ./include/gestionClient.h ./include/client.h
+	gcc ${opt} ./src/gestionClient.c -o ./build/gestionClient.o
 
-gestionClient.o : gestionClient.c gestionClient.h client.h
-	gcc ${opt} gestionClient.c
-
-utils.o : utils.c utils.h
-	gcc ${opt} utils.c
+./build/utils.o : ./src/utils.c ./include/utils.h
+	gcc ${opt} ./src/utils.c -o ./build/utils.o
 
 clean :
-	rm -f *.o *.exe
+	rm -f ./build/*.o *.exe

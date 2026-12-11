@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "utils.h"
+#include "../include/utils.h"
 
 char** decouper_msg_serveur(char* msg_serveur, int nb_lus, char separateur){
     char** res = malloc(sizeof(char*) * 11); // max 10 tables libres

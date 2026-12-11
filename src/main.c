@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include <pthread.h>
 
-#include "gestionClient.h"
-#include "client.h"
-#include "pub.h"
+#include "../include/gestionClient.h"
+#include "../include/client.h"
+#include "../include/pub.h"
 
 
 

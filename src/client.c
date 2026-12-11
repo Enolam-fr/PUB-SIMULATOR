@@ -6,8 +6,8 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 
-#include "client.h"
-#include "utils.h"
+#include "../include/client.h"
+#include "../include/utils.h"
 
 #define SEPARATEUR ';'
 
@@ -65,8 +65,7 @@ void demander_tables_libres(t_client* le_client) {
 
 void recevoir_tables_libres(char* reponse) {
     // Transformation de la réponse brute du serveur en quelque chose qu'on sait lire et utiliser.
-    char** les_tables = decouper_msg_serveur(reponse, strlen(reponse), SEPARATEUR);
-
+    char** les_tables = decouper_msg_serveur(reponse, strlen(reponse), SEPARATEUR); 
     // Affichage des tables
     printf("Tables libres : \n");
     for(char** ma_tete = les_tables ; *ma_tete != NULL ; ma_tete++)  {

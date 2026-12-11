@@ -3,7 +3,7 @@
 #include <string.h>
 #include <pthread.h>
 
-#include "client.h"
+#include "../include/client.h"
 
 void* ecouter_sans_interruption(void* le_client_sans_type) {
     t_client* le_client = (t_client*)le_client_sans_type;
