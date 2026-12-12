@@ -1,3 +1,2 @@
-*.o
-*.exe
-./build
+./build/*.o
+./build/*.exe
