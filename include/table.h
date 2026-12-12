@@ -3,11 +3,17 @@
 
 #include "commande.h"
 
+enum etat_table {
+    LIBRE,
+    OCCUPEE,
+    COMPLETE,
+};
+
 typedef struct s_table {
     unsigned int id;
     unsigned int capacite_maximale;
     int* clients;
-    char etat; // (0 : libre, 1 : partiellement occupée, 2 : totalement occupée)
+    enum etat_table etat;
     t_commande** les_commandes_en_cours;
 } t_table;
 

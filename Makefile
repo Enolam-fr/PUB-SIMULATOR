@@ -1,13 +1,16 @@
 opt = -c -Wall -Wextra
 
-main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/utils.o ./build/gestionClient.o
-	gcc -o main.exe ./build/main.o ./build/client.o ./build/pub.o ./build/utils.o ./build/gestionClient.o
+main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/utils.o ./build/gestionClient.o
+	gcc -o main.exe ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/utils.o ./build/gestionClient.o
 
 ./build/main.o : ./src/main.c
 	gcc ${opt} ./src/main.c -o ./build/main.o
 
-./build/pub.o : ./src/pub.c ./include/pub.h ./include/utils.h
+./build/pub.o : ./src/pub.c ./include/pub.h ./include/table.h ./include/utils.h
 	gcc ${opt} ./src/pub.c -o ./build/pub.o 
+
+./build/table.o : ./src/table.c ./include/table.h ./include/utils.h
+	gcc ${opt} ./src/table.c -o ./build/table.o
  
 ./build/client.o : ./src/client.c ./include/client.h ./include/utils.h
 	gcc ${opt} ./src/client.c -o ./build/client.o
