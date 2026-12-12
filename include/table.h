@@ -12,6 +12,7 @@ enum etat_table {
 typedef struct s_table {
     unsigned int id;
     unsigned int capacite_maximale;
+    unsigned int nb_clients;
     int* clients;
     enum etat_table etat;
     t_commande** les_commandes_en_cours;
