@@ -1,0 +1,125 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <pthread.h>
+
+
+
+#include "../include/pub.h"
+#include "../include/serveur.h"
+
+
+
+t_serveur* serveur_nouveau(unsigned int id, struct s_pub* le_pub) {
+    t_serveur* res = malloc(sizeof(t_serveur));
+    res->id = id;
+    res->etat = DISPONIBLE; // On suppose qu'une table est libre en état defaults
+    res->la_table = NULL;
+    res->les_commandes = NULL;
+    res->nb_commandes = 0;
+    res->le_pub = le_pub;
+    return res;
+}
+
+
+void serveur_appeler(struct s_pub* le_pub, t_table* la_table) {
+
+    for(unsigned int i = 0 ; i < le_pub->nb_appels ; i++) {
+        if(le_pub->file_appels[i] == la_table) {
+            return; // on ne prend pas deux fois la même table
+        }
+    }
+
+    le_pub->file_appels[le_pub->nb_appels] = la_table;
+    
+    le_pub->nb_appels++;
+}
+
+
+void serveur_liberer(t_serveur* le_serveur) {
+    if(le_serveur == NULL) {
+        return;
+    }
+
+    if(le_serveur->les_commandes != NULL) {
+        for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
+
+            liberer_commande(le_serveur->les_commandes + i);
+
+        }
+        free(le_serveur->les_commandes);
+    }
+
+    free(le_serveur);
+}
+
+
+
+void* serveur_travailler(void* le_serveur) {
+    t_serveur* serveur = (t_serveur*) le_serveur;
+    struct s_pub* le_pub = serveur->le_pub;
+
+    while (1) {
+        pthread_mutex_lock(&le_pub->mutex);
+
+        if (le_pub->nb_appels > 0) {
+        
+            t_table* la_table = le_pub->file_appels[0];
+
+            for (unsigned int i = 0; i < le_pub->nb_appels - 1; i++) {
+
+                le_pub->file_appels[i] = le_pub->file_appels[i + 1];
+
+            }
+            le_pub->nb_appels = le_pub->nb_appels - 1;
+
+            if (serveur_prendre_commandes(serveur, la_table) == 0) {
+
+                serveur_transmettre_commandes(serveur);
+
+                serveur_livrer_commandes(serveur);
+            }
+            
+        }
+        // serveur_liberer(serveur); en attente  de savoir si on fait un pub qui ferme ou nn
+        pthread_mutex_unlock(&le_pub->mutex);
+        sleep(1); 
+    }
+
+
+    return NULL;
+}
+
+void serveur_livrer_commandes(t_serveur* le_serveur) {
+    le_serveur->etat = LIVRAISON;
+
+    if(le_serveur->la_table != NULL && le_serveur->les_commandes != NULL) {
+        recevoir_livraison_table(le_serveur->la_table, le_serveur->les_commandes);
+    }
+
+    
+    for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
+        liberer_commande(le_serveur->les_commandes + i);
+    }
+
+    free(le_serveur->les_commandes);
+
+    le_serveur->les_commandes = NULL;
+    le_serveur->nb_commandes = 0;
+    le_serveur->la_table = NULL;
+    le_serveur->etat = DISPONIBLE;
+}
+
+void serveur_transmettre_commandes(t_serveur* le_serveur) {
+
+    le_serveur->etat = TRANSMISSION;
+
+    for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
+
+        ajouter_commande_barman(le_serveur->le_pub->le_barman, le_serveur->les_commandes[i]);
+    
+    }
+}
+
+
