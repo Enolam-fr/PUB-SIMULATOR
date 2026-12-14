@@ -5,12 +5,27 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
+#include <pthread.h>
+#include "produit.h"
+#include "table.h"
+
 
 typedef struct s_pub {
     int socket_accueil;
     unsigned int port;
     struct sockaddr_in adresse_ip;
+    t_table** les_tables;
+    unsigned int nb_tables;
+    t_produit** les_produits;
+    unsigned int nb_produits;
+    pthread_mutex_t mutex;
 } t_pub;
+
+
+typedef struct s_client_thread {
+    int socket_client;
+    t_pub* le_pub;
+} t_client_thread;
 
 /**
  * Crée et initialise un nouveau pub (serveur).

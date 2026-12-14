@@ -8,6 +8,7 @@
 #include "../include/pub.h"
 
 
+
 t_pub* nouveau_pub(unsigned int port){
     t_pub* mon_pub = malloc(sizeof(t_pub));
     if(mon_pub == NULL){
@@ -27,6 +28,15 @@ t_pub* nouveau_pub(unsigned int port){
     mon_pub->adresse_ip.sin_family = AF_INET;
     mon_pub->adresse_ip.sin_port = htons(port);
 
+    mon_pub->les_tables = NULL;
+    mon_pub->nb_tables = 0;
+    mon_pub->les_produits = NULL;
+    mon_pub->nb_produits = 0;
+    if (pthread_mutex_init(&mon_pub->mutex,NULL) != 0){
+        fprintf(stderr,"Erreur d'initialisation du mutex");
+        free(mon_pub);
+        exit(EXIT_FAILURE);
+    }
     int liaison = bind(mon_pub->socket_accueil,(struct sockaddr *)(&(mon_pub->adresse_ip)),sizeof(mon_pub->adresse_ip));
     if (liaison < 0){
         fprintf(stderr,"Erreur de liaison port / adresse IP du serveur");
@@ -38,19 +48,47 @@ t_pub* nouveau_pub(unsigned int port){
 }
 
 
-void ouvrir_pub(t_pub* le_pub){
-    printf("Je m'apprête à attendre un client\n");
-    listen(le_pub->socket_accueil,8); // écoute dans le tuyau
-    long int client = accept(le_pub->socket_accueil,NULL,NULL); // attend un connexion
-    printf("En attente de clients. \n");
-    if(client < 0){
-        fprintf(stderr,"Echec de connexion du client vers le serveur (côté serveur)\n");
-        exit(EXIT_FAILURE);
+void ouvrir_pub(t_pub* mon_pub) {
+    printf("Ouverture du pub !\n");
+    if (listen(mon_pub->socket_accueil, 5) == -1) {
+        perror("Erreur listen");
+        return;
     }
-    printf("Un nouveau client est entré.\n");
-    recevoir_client((void*) client);
+    printf("J'attends des clients (venez stp)...\n");
+    while (1) {
+        struct sockaddr_in adresse_client;
+        socklen_t taille_adresse = sizeof(adresse_client);
+        int socket_client = accept(mon_pub->socket_accueil,(struct sockaddr*) &adresse_client,&taille_adresse);
+        if (socket_client == -1) {
+            perror("Erreur accept (ouvrir_pub)");
+            continue;
+        }
+        printf("Ding dong ding dong !! Un client vient de se connecter !\n");
+        t_client_thread* infos = malloc(sizeof(t_client_thread));
+        if (infos == NULL) {
+            perror("Erreur malloc (ouvrir pub)");
+            close(socket_client);
+            continue;
+        }
+        infos->socket_client = socket_client;
+        infos->le_pub = mon_pub;
+        pthread_t thread;
+        if (pthread_create(&thread, NULL, recevoir_client, infos) != 0) {
+            perror("Erreur pthread_create (ouvrir_pub)");
+            free(infos);
+            close(socket_client);
+            continue;
+        }
+        pthread_detach(thread);
+    }
 }
 
+
+void envoyer_message(int socket_client,const char* message){
+    if(message){
+        write(socket_client,message,strlen(message) + 1);
+    }
+}
 
 void fermer_pub(t_pub* pub) {
     if (pub != NULL) {
@@ -59,8 +97,34 @@ void fermer_pub(t_pub* pub) {
     }
 }
 
+
+
 void* recevoir_client(void* socket_client) {
-    long int mon_socket = (long int) socket_client;
-    printf("En construction... (mon_socket : %ld)", mon_socket);
+    t_client_thread* info_client = (t_client_thread*) socket_client;
+    //t_pub* mon_pub = info_client->le_pub;
+    char buffer[256];
+    int ligne_lus;
+    int connexion_active = 1;
+    while (connexion_active){
+        ligne_lus = 0;
+        char caractere;
+        while(ligne_lus < 255){
+            if(read(info_client->socket_client,&caractere,1) <= 0){
+                connexion_active = 0;
+                break;
+            } else if (caractere == '\0'){
+                break;
+            }
+            buffer[ligne_lus++] = caractere;
+        }
+        if(!connexion_active){
+            break;
+        }
+        buffer[ligne_lus] = '\0';
+        if (strcmp(buffer,"REQUEST_TABLES_LIBRES") == 0){
+            envoyer_message(info_client->socket_client,"ZIZI");
+            free(info_client);
+        }
+    }
     return NULL;
 }
