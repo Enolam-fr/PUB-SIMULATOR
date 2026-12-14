@@ -1,7 +1,7 @@
 opt = -c -Wall -Wextra
 
-main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/commande.o ./build/utils.o ./build/gestionClient.o
-	gcc -o main.exe ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/commande.o ./build/utils.o ./build/gestionClient.o
+main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/commande.o ./build/utils.o ./build/gestionClient.o ./build/barman.o
+	gcc -o main.exe ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/commande.o ./build/utils.o ./build/gestionClient.o ./build/barman.o
 
 ./build/main.o : ./src/main.c
 	gcc ${opt} ./src/main.c -o ./build/main.o
@@ -24,5 +24,8 @@ main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build
 ./build/utils.o : ./src/utils.c ./include/utils.h
 	gcc ${opt} ./src/utils.c -o ./build/utils.o
 
+
+./build/barman.o : ./src/barman.c ./include/barman.h ./include/commande.h ./include/produit.h
+	gcc ${opt} ./src/barman.c -o ./build/barman.o
 clean :
 	rm -f ./build/*.o *.exe
