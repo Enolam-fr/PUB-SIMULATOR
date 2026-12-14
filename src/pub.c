@@ -124,7 +124,7 @@ void* recevoir_client(void* socket_client) {
         if(!connexion_active){
             break;
         }
-        if (strcmp(buffer,"REQUEST_TABLES_LIBRES") == 0){
+        if (strncmp(buffer,"REQUEST_TABLES_LIBRES", 21) == 0){
             envoyer_message(info_client->socket_client,"ZIZI");
         }
     }
