@@ -118,12 +118,12 @@ void* recevoir_client(void* socket_client) {
                 break;
             }
             buffer[ligne_lus++] = caractere;
-            printf("%s",buffer);
+            buffer[ligne_lus] = '\0';
+            printf("%s\n",buffer);
         }
         if(!connexion_active){
             break;
         }
-        buffer[ligne_lus] = '\0';
         if (strcmp(buffer,"REQUEST_TABLES_LIBRES") == 0){
             envoyer_message(info_client->socket_client,"ZIZI");
         }
