@@ -12,14 +12,14 @@
 t_pub* nouveau_pub(unsigned int port){
     t_pub* mon_pub = malloc(sizeof(t_pub));
     if(mon_pub == NULL){
-        fprintf(stderr,"Allocation de mémoire du pub échouée.");
+        fprintf(stderr,"Allocation de mémoire du pub échouée.\n");
         exit(EXIT_FAILURE);
     }
 
     mon_pub->socket_accueil = socket(PF_INET,SOCK_STREAM,0);
 
     if(mon_pub->socket_accueil == -1){
-        fprintf(stderr,"Ouverture du socket pub échouée.");
+        fprintf(stderr,"Ouverture du socket pub échouée.\n");
         free(mon_pub);
         exit(EXIT_FAILURE);
     }
@@ -34,13 +34,13 @@ t_pub* nouveau_pub(unsigned int port){
     mon_pub->les_produits = NULL;
     mon_pub->nb_produits = 0;
     if (pthread_mutex_init(&mon_pub->mutex,NULL) != 0){
-        fprintf(stderr,"Erreur d'initialisation du mutex");
+        fprintf(stderr,"Erreur d'initialisation du mutex\n");
         free(mon_pub);
         exit(EXIT_FAILURE);
     }
     int liaison = bind(mon_pub->socket_accueil,(struct sockaddr *)(&(mon_pub->adresse_ip)),sizeof(mon_pub->adresse_ip));
     if (liaison < 0){
-        fprintf(stderr,"Erreur de liaison port / adresse IP du serveur");
+        fprintf(stderr,"Erreur de liaison port / adresse IP du serveur\n");
         fermer_pub(mon_pub);
         exit(EXIT_FAILURE);
     }
@@ -67,7 +67,7 @@ void ouvrir_pub(t_pub* mon_pub) {
         printf("Ding dong ding dong !! Un client vient de se connecter !\n");
         t_client_thread* infos = malloc(sizeof(t_client_thread));
         if (infos == NULL) {
-            perror("Erreur malloc (ouvrir pub)");
+            perror("Erreur malloc (ouvrir pub)\n");
             close(socket_client);
             continue;
         }
@@ -75,12 +75,12 @@ void ouvrir_pub(t_pub* mon_pub) {
         infos->le_pub = mon_pub;
         pthread_t thread;
         if (pthread_create(&thread, NULL, recevoir_client, infos) != 0) {
-            perror("Erreur pthread_create (ouvrir_pub)");
+            perror("Erreur pthread_create (ouvrir_pub)\n");
             free(infos);
             close(socket_client);
             continue;
         }
-        pthread_detach(thread);
+        // pthread_detach(thread);
     }
 }
 
@@ -101,6 +101,7 @@ void fermer_pub(t_pub* pub) {
 
 
 void* recevoir_client(void* socket_client) {
+    printf("Je suis rentré dans recevoir_client\n");
     t_client_thread* info_client = (t_client_thread*) socket_client;
     //t_pub* mon_pub = info_client->le_pub;
     char buffer[256];
@@ -117,6 +118,7 @@ void* recevoir_client(void* socket_client) {
                 break;
             }
             buffer[ligne_lus++] = caractere;
+            printf("%s",buffer);
         }
         if(!connexion_active){
             break;
