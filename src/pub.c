@@ -20,6 +20,7 @@ t_pub* nouveau_pub(unsigned int port){
 
     if(mon_pub->socket_accueil == -1){
         fprintf(stderr,"Ouverture du socket pub échouée.");
+        free(mon_pub);
         exit(EXIT_FAILURE);
     }
     mon_pub->port = port;
@@ -123,8 +124,8 @@ void* recevoir_client(void* socket_client) {
         buffer[ligne_lus] = '\0';
         if (strcmp(buffer,"REQUEST_TABLES_LIBRES") == 0){
             envoyer_message(info_client->socket_client,"ZIZI");
-            free(info_client);
         }
     }
+    free(info_client);
     return NULL;
 }
