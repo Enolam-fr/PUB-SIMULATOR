@@ -17,23 +17,40 @@ PUB-SIMULATOR/
 
 ├── README.md
 
-├── barman.h
 
-├── client.h
+build/
+    ├── barman.o
+    
+    ├── client.o
 
-├── commande.h
+    ├── commande.o
 
-├── produit.h
+    ├── produit.o
 
-├── pub.h
+    ├── pub.o
 
-├── serveur.h
+    ├── serveur.o
 
-├── table.h
+    ├── table.o
 
-├──client.c
+include/
+    ├── barman.h
 
-├──main.c
+    ├── client.h
+
+    ├── commande.h
+
+    ├── produit.h
+
+    ├── pub.h
+
+    ├── serveur.h
+
+    ├── table.h
+src/
+    ├──client.c
+
+    ├──main.c
 
 ├── Makefile
 
