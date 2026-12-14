@@ -105,22 +105,22 @@ void* recevoir_client(void* socket_client) {
     t_client_thread* info_client = (t_client_thread*) socket_client;
     //t_pub* mon_pub = info_client->le_pub;
     char buffer[256];
-    int ligne_lus;
+    // int ligne_lus;
     int connexion_active = 1;
     while (connexion_active){
-        ligne_lus = 0;
-        char caractere;
-        while(ligne_lus < 255){
-            if(read(info_client->socket_client,&caractere,1) <= 0){
-                connexion_active = 0;
-                break;
-            } else if (caractere == '\0'){
-                break;
-            }
-            buffer[ligne_lus++] = caractere;
-            buffer[ligne_lus] = '\0';
-            printf("%s\n",buffer);
-        }
+        // ligne_lus = 0;
+        // while(ligne_lus < 255){
+        //     if(read(info_client->socket_client,&caractere,1) <= 0){
+        //         connexion_active = 0;
+        //         break;
+        //     } else if (caractere == '\0'){
+        //         break;
+        //     }
+        //     buffer[ligne_lus++] = caractere;
+        //     buffer[ligne_lus] = '\0';
+        //     printf("%s\n",buffer);
+        // }
+        read(info_client->socket_client, buffer, 256);
         if(!connexion_active){
             break;
         }
