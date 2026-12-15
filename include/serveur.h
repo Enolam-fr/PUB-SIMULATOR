@@ -1,6 +1,6 @@
 #ifndef SERVEUR_H
 #define SERVEUR_H
-
+#include <pthread.h>
 #include "table.h"
 #include "commande.h"
 
@@ -16,10 +16,12 @@ enum status_serveur{    // Permet de stocker plusieurs états pour les commandes
 typedef struct s_serveur {
     unsigned int id;
     int nb_commandes;
+    int nb_pretes;
     enum status_serveur etat;
     t_table* la_table;
     t_commande** les_commandes;
     struct s_pub* le_pub;
+    pthread_cond_t condition_pretes;
 } t_serveur;
 
 
@@ -92,5 +94,11 @@ void serveur_livrer_commandes(t_serveur* le_serveur);
  */
 void* serveur_travailler(void* le_serveur);
 
+
+
+/**
+ * 
+ */
+void serveur_attendre_commandes(t_serveur* le_serveur);
 
 #endif

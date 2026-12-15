@@ -9,7 +9,7 @@
 
 
 
-t_pub* nouveau_pub(unsigned int port){
+t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
     t_pub* mon_pub = malloc(sizeof(t_pub));
     if(mon_pub == NULL){
         fprintf(stderr,"Allocation de mémoire du pub échouée.\n");
@@ -31,7 +31,13 @@ t_pub* nouveau_pub(unsigned int port){
         exit(EXIT_FAILURE);
     }
 
-    mon_pub->file_appels = malloc(mon_pub->nb_tables * sizeof(t_table*));
+    // Une table n'est jamais deux fois dans la file : nb_tables cases suffisent
+    mon_pub->file_appels = malloc(sizeof(t_table*) * nb_tables);
+    if (mon_pub->file_appels == NULL){
+        fprintf(stderr,"Erreur d'allocation de la file d'appels\n");
+        free(mon_pub);
+        exit(EXIT_FAILURE);
+    }
     mon_pub->nb_appels = 0;
 
     mon_pub->port = port;
@@ -40,15 +46,35 @@ t_pub* nouveau_pub(unsigned int port){
     mon_pub->adresse_ip.sin_family = AF_INET;
     mon_pub->adresse_ip.sin_port = htons(port);
 
-    mon_pub->les_tables = NULL;
-    mon_pub->nb_tables = 0;
-    mon_pub->les_produits = NULL;
-    mon_pub->nb_produits = 0;
+    mon_pub->les_tables = malloc(sizeof(t_table*) * (nb_tables + 1));
+    for(unsigned int i = 0 ; i < nb_tables ; i++) {
+        char nom[30];
+        snprintf(nom, sizeof(nom), "TABLE%u", i);
+        mon_pub->les_tables[i] = nouvelle_table(i, nom, 5);
+    }
+    mon_pub->les_tables[nb_tables] = NULL;
+    mon_pub->nb_tables = nb_tables;
+
+    mon_pub->les_produits = creer_carte(&mon_pub->nb_produits);
+    if (mon_pub->les_produits == NULL) {
+        free(mon_pub);
+        exit(EXIT_FAILURE);
+    }
+
     if (pthread_mutex_init(&mon_pub->mutex,NULL) != 0){
         fprintf(stderr,"Erreur d'initialisation du mutex\n");
         free(mon_pub);
         exit(EXIT_FAILURE);
     }
+    if (pthread_cond_init(&mon_pub->condition_appels,NULL) != 0){
+        fprintf(stderr,"Erreur d'initialisation de la condition\n");
+        pthread_mutex_destroy(&mon_pub->mutex);
+        free(mon_pub);
+        exit(EXIT_FAILURE);
+    }
+
+
+
     int liaison = bind(mon_pub->socket_accueil,(struct sockaddr *)(&(mon_pub->adresse_ip)),sizeof(mon_pub->adresse_ip));
     if (liaison < 0){
         fprintf(stderr,"Erreur de liaison port / adresse IP du serveur\n");
@@ -106,6 +132,9 @@ void fermer_pub(t_pub* pub) {
     if (pub != NULL) {
         close(pub->socket_accueil);
         fermer_barman(pub->le_barman);
+        pthread_cond_destroy(&pub->condition_appels);
+        pthread_mutex_destroy(&pub->mutex);
+        free(pub->file_appels);
         free(pub);
       
     }

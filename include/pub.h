@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <pthread.h>
 #include "produit.h"
+#include "carte.h"
 #include "table.h"
 #include "barman.h"
 
@@ -19,7 +20,7 @@ typedef struct s_pub {
     unsigned int nb_tables;
     t_table** file_appels;
     unsigned int nb_appels;
-    pthread_cond_t cond_appels;
+    pthread_cond_t condition_appels;
     t_produit** les_produits;
     unsigned int nb_produits;
     pthread_mutex_t mutex;
@@ -38,7 +39,7 @@ typedef struct s_client_thread {
  * @param port Port sur lequel le serveur écoutera les connexions.
  * @return Pointeur vers le serveur créé.
  */
-t_pub* nouveau_pub(unsigned int port);
+t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables);
 
 
 /**
