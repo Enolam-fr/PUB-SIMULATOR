@@ -31,7 +31,7 @@ t_pub* nouveau_pub(unsigned int port){
         exit(EXIT_FAILURE);
     }
 
-    mon_pub->file_appels = malloc(mon_pub->nb_tables * sizeof(t_table*));
+    mon_pub->file_appels = NULL
     mon_pub->nb_appels = 0;
 
     mon_pub->port = port;
@@ -44,11 +44,21 @@ t_pub* nouveau_pub(unsigned int port){
     mon_pub->nb_tables = 0;
     mon_pub->les_produits = NULL;
     mon_pub->nb_produits = 0;
+
     if (pthread_mutex_init(&mon_pub->mutex,NULL) != 0){
         fprintf(stderr,"Erreur d'initialisation du mutex\n");
         free(mon_pub);
         exit(EXIT_FAILURE);
     }
+    if (pthread_cond_init(&mon_pub->condition_appels,NULL) != 0){
+        fprintf(stderr,"Erreur d'initialisation de la condition\n");
+        pthread_mutex_destroy(&mon_pub->mutex);
+        free(mon_pub);
+        exit(EXIT_FAILURE);
+    }
+
+
+
     int liaison = bind(mon_pub->socket_accueil,(struct sockaddr *)(&(mon_pub->adresse_ip)),sizeof(mon_pub->adresse_ip));
     if (liaison < 0){
         fprintf(stderr,"Erreur de liaison port / adresse IP du serveur\n");
@@ -106,6 +116,8 @@ void fermer_pub(t_pub* pub) {
     if (pub != NULL) {
         close(pub->socket_accueil);
         fermer_barman(pub->le_barman);
+        pthread_cond_destroy(&pub->condition_appels);
+        pthread_mutex_destroy(&pub->mutex);
         free(pub);
       
     }
