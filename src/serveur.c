@@ -19,6 +19,8 @@ t_serveur* serveur_nouveau(unsigned int id, struct s_pub* le_pub) {
     res->les_commandes = NULL;
     res->nb_commandes = 0;
     res->le_pub = le_pub;
+    res->nb_pretes = 0;
+    pthread_cond_init(&res->condition_pretes, NULL);
     return res;
 }
 
@@ -51,7 +53,7 @@ void serveur_liberer(t_serveur* le_serveur) {
         }
         free(le_serveur->les_commandes);
     }
-
+    pthread_cond_destroy(&le_serveur->condition_pretes);
     free(le_serveur);
 }
 
@@ -115,7 +117,7 @@ void serveur_livrer_commandes(t_serveur* le_serveur) {
 }
 
 void serveur_transmettre_commandes(t_serveur* le_serveur) {
-    
+
     le_serveur = le_serveur;
      //le_serveur->etat = TRANSMISSION;
 
@@ -157,6 +159,11 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
 
     }
 
+void serveur_attendre_commandes(t_serveur* le_serveur){
+    t_barman* barman = le_serveur->le_pub->le_barman;
+    pthread_mutex_lock(&barman->mutex);
+
+}
 
 
 
