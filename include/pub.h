@@ -12,8 +12,9 @@
 #include "barman.h"
 #include "commande.h"
 
-#define DELAI_AUCUNE_CONSO 15 
+#define DELAI_AUCUNE_CONSO 60 
 #define DELAI_APPEL_AUTO 5 // secondes après la dernière commande avant que la table appelle un serveur d'elle-même
+#define DELAI_DEPLACEMENT_DEFAUT 5 // valeur initiale du délai de déplacement d'un serveur (secondes)
 
 
 typedef struct s_pub {
@@ -85,5 +86,12 @@ void fermer_pub(t_pub* le_pub);
 
 
 void commander_boisson(char* nom_boisson, t_client_thread* infos_client);
+
+/**
+ * Retire le client de sa table sans le deconnecter du pub
+ * @param infos_client le client qui quitte sa table
+ * @return /
+ */
+void quitter_table_pub(t_client_thread* infos_client);
 
 #endif

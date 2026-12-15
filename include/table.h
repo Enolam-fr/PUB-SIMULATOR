@@ -19,6 +19,7 @@ typedef struct s_table {
     time_t* derniere_commande; // heure de la dernière commande de chaque client (même indice que clients)
     enum etat_table etat;
     int nb_commandes;
+    int serveur_appele; // 1 entre l'appel et la prise des commandes par un serveur
     t_commande** les_commandes_en_cours;
     struct s_pub* le_pub;
 } t_table;

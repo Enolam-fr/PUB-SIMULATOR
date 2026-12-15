@@ -30,6 +30,7 @@ t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximal
         (res->les_commandes_en_cours)[i] = NULL;
     }
     res->nb_commandes = 0;
+    res->serveur_appele = 0;
     return res;
 }
 

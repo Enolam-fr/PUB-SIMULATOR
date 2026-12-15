@@ -277,6 +277,25 @@ void appeler_serveur_pub(t_client_thread* infos_client){
 
 
 
+void quitter_table_pub(t_client_thread* infos_client){
+    t_table* la_table = infos_client->sa_table;
+    if(la_table == NULL){
+        envoyer_message(infos_client->socket_client, "QUITTER_TABLE:PAS_OK");
+        return;
+    }
+
+    pthread_mutex_lock(&infos_client->le_pub->mutex);
+    if(client_est_a_table(la_table, infos_client->socket_client)) {
+        liberer_client_table(la_table, infos_client->socket_client);
+    }
+    infos_client->sa_table = NULL;
+    pthread_mutex_unlock(&infos_client->le_pub->mutex);
+
+    envoyer_message(infos_client->socket_client, "QUITTER_TABLE:OK");
+    printf("[PUB] Client %d a quitté %s\n", infos_client->socket_client, la_table->nom);
+    ecrire_log("logs/pub_clients.log", infos_client->socket_client, "A quitté la", la_table->nom);
+}
+
 void* recevoir_client(void* socket_client) {
     printf("Je suis rentré dans recevoir_client\n");
     t_client_thread* info_client = (t_client_thread*) socket_client;
@@ -330,6 +349,9 @@ void* recevoir_client(void* socket_client) {
         if(commence_par(buffer, "REQUEST_SERVEUR")){
             appeler_serveur_pub(info_client);
         }
+        if(commence_par(buffer, "REQUEST_QUITTER_TABLE")){
+            quitter_table_pub(info_client);
+        }
     }
     
     // Le client est parti ou a été renvoyé : on libère sa place
@@ -361,8 +383,9 @@ void* surveiller_clients(void* le_pub) {
                         plus_recente = la_table->derniere_commande[j];
                     }
                 }
-                if (time(NULL) - plus_recente >= DELAI_APPEL_AUTO) {
-                    appeler_serveur_table(mon_pub, la_table); // serveur_appeler ignore une table déjà dans la file
+                if (!la_table->serveur_appele && time(NULL) - plus_recente >= DELAI_APPEL_AUTO) {
+                    appeler_serveur_table(mon_pub, la_table); // un seul appel tant qu'aucun serveur n'a pris les commandes
+                    printf("[PUB] %s appelle un serveur (appel auto)\n", la_table->nom);
                 }
             }
 
