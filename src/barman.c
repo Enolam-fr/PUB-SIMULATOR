@@ -8,7 +8,8 @@
 #include <time.h>
 #include "../include/barman.h"
 #include "../include/log.h"
-
+#include "../include/pub.h"
+#include "../include/client.h"
 
 
 t_barman* nouveau_barman(void) {
@@ -97,18 +98,33 @@ void* travailler_barman(void* arg){
             sleep(1);
             continue;
         }
-        // Préparation de la commande
-        printf("Commande en préparation !!!");
-        ecrire_log("logs/barman.log", ma_commande->commande->le_client, "Préparation de", ma_commande->commande->le_produit->nom);
-        sleep(ma_commande->commande->le_produit->temps_prepa);
-        printf("La commande est prête !!! ");
+        t_commande* commande = ma_commande->commande;
+        t_produit* produit = commande->le_produit;
+
+        pthread_mutex_lock(&mon_barman->mutex);
+
+        if (produit->quantite > 0) {
+            produit->quantite--;
+            commande->en_rupture = 0;
+        } else {
+            commande->en_rupture = 1;
+        }
+        pthread_mutex_unlock(&mon_barman->mutex);
+         if (commande->en_rupture) {
+            printf("Produit en rupture de stock !\n");
+            ecrire_log("logs/barman.log",commande->le_client,"Produit en rupture :",produit->nom);
+        } else {
+            printf("Commande en préparation !\n");
+            ecrire_log("logs/barman.log",commande->le_client,"Préparation de",produit->nom);
+            sleep(produit->temps_prepa);
+            printf("La commande est prête !\n");
+            ecrire_log("logs/barman.log",commande->le_client,"Commande prête :",produit->nom);
+        }
+
         pthread_mutex_lock(&mon_barman->mutex);
         ma_commande->serveur->nb_pretes++;
         pthread_cond_signal(&ma_commande->serveur->condition_pretes);
         pthread_mutex_unlock(&mon_barman->mutex);
-        // ma_commande->serveur->les_commandes_pretes[ma_commande->serveur->(nb_pretes)] = ma_commande;
-
-        ecrire_log("logs/barman.log", ma_commande->commande->le_client, "Commande prête :", ma_commande->commande->le_produit->nom);
         free(ma_commande);
     }
     ecrire_log("logs/barman.log", 0, "Le barman termine son service.", "");

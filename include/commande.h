@@ -7,6 +7,7 @@ typedef struct s_commande {
     int le_client;
     t_produit* le_produit;
     struct s_serveur* le_serveur;
+    int en_rupture;
 } t_commande;
 
 /**

@@ -12,6 +12,7 @@ t_commande* nouvelle_commande(int le_client, t_produit* le_produit) {
     t_commande* res = malloc(sizeof(t_commande));
     res->le_client = le_client;
     res->le_produit = le_produit;
+    res->en_rupture = 0;
     return res;
 }
 

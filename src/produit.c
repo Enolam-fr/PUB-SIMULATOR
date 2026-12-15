@@ -14,6 +14,7 @@ t_produit* produit_nouveau(unsigned int id, const char* nom, const char* recette
     res->id = id;
     res->nom = nom;
     res->recette = recette;
+    res->quantite = 0;
     res->temps_prepa = temps_prepa;
     return res;
 }

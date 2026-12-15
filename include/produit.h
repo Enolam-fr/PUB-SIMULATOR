@@ -6,6 +6,7 @@ typedef struct s_produit {
     const char* nom;
     const char* recette;
     unsigned int temps_prepa;
+    int quantite;
 } t_produit;
 
 t_produit* produit_nouveau (unsigned int id, const char* nom, const char* recette, unsigned int temps_de_prepa);
