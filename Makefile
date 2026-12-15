@@ -21,7 +21,7 @@ main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build
 ./build/client.o : ./src/client.c ./include/client.h ./include/utils.h
 	gcc ${opt} ./src/client.c -o ./build/client.o
 
-./build/gestionDeClient.o : ./src/gestionDeClient.c ./include/gestionClient.h ./include/client.h ./include/log.h
+./build/gestionDeClient.o : ./src/gestionDeClient.c ./include/gestionClient.h ./include/client.h ./include/log.h ./include/utils.h
 	gcc ${opt} ./src/gestionDeClient.c -o ./build/gestionDeClient.o
 
 ./build/utils.o : ./src/utils.c ./include/utils.h

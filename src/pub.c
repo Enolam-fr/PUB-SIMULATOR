@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include "../include/pub.h"
 #include "../include/log.h"
+#include "../include/utils.h"
 
 
 
@@ -188,7 +189,7 @@ void* recevoir_client(void* socket_client) {
         if(!connexion_active){
             break;
         }
-        if (strncmp(buffer,"REQUEST_TABLES_LIBRES", 21) == 0){
+        if (commence_par(buffer, "REQUEST_TABLES_LIBRES")){
             envoyer_tables_libres(info_client->le_pub, info_client->socket_client);
             ecrire_log("logs/pub_clients.log", info_client->socket_client, "Tables libres envoyées.", "");
         }

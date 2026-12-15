@@ -32,3 +32,14 @@ char** decouper_msg_serveur(char* msg_serveur, int nb_lus, char separateur){
     res[res_count] = NULL;
     return res;
 }
+
+// renvoie 1 si msg commence par debut, sinon 0
+int commence_par(const char *msg, const char *debut) {
+    int i = 0;
+    while (debut[i] != '\0') {
+        if (msg[i] != debut[i])
+            return 0;
+        i++;
+    }
+    return 1;
+}

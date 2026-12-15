@@ -11,4 +11,6 @@
  */
 char** decouper_msg_serveur(char* response_serveur, int nb_lus, char separateur);
 
+int commence_par(const char *msg, const char *debut);
+
 #endif

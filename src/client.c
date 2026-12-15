@@ -100,7 +100,7 @@ void s_installer(t_client* le_client, char* table_choisie) {
 }
 
 void recevoir_reponse_installation(char* reponse) {
-    if(strncmp(reponse, "OK", 2) == 0) {
+    if(commence_par(reponse, "OK")) {
         printf("Installé à la table %s\n", reponse + 3);
     } else {
         fprintf(stderr, "Impossible de s'installer à la table choisie. Veuillez choisir une autre table.\n");
@@ -149,7 +149,7 @@ void passer_commande(t_client* le_client, char* boisson_choisie) {
 }
 
 void recevoir_reponse_commande(char* reponse) {
-    if(strncmp(reponse, "OK", 2) == 0) {
+    if(commence_par(reponse, "OK")) {
         printf("Commande déposée. Elle reste sur la table en attendant qu'un serveur arrive.\n");
     } else {
         fprintf(stderr, "Impossible de commander la boisson choisie. Veuillez commander une autre boisson.\n");
@@ -162,11 +162,11 @@ void appeler_serveur(t_client* le_client) {
 }
 
 void recevoir_reponse_appel_serveur(char* reponse) {
-    if(strncmp(reponse, "OK", 2) == 0) {
+    if(commence_par(reponse, "OK")) {
         printf("Le serveur est passé et a bien pris toutes les commandes. Celles-ci arriveront dans quelques instants.\n");
-    } else if(strncmp(reponse, "PAS_ASSEZ_DE_COMMANDES", 22) == 0) {
+    } else if(commence_par(reponse, "PAS_ASSEZ_DE_COMMANDES")) {
         fprintf(stderr, "L'ensemble de la table n'a pas commandé, veuillez tous choisir une boisson puis rappeler un serveur.\n");
-    } else if(strncmp(reponse, "NON_DISPONIBLE", 14) == 0) {
+    } else if(commence_par(reponse, "NON_DISPONIBLE")) {
         fprintf(stderr, "Aucun serveur disponible actuellement. Veuillez réessayer plus tard.\n");
     } else {
         fprintf(stderr, "Impossible d'appeler un serveur. Veuillez réessayer plus tard.\n");
