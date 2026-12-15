@@ -1,7 +1,7 @@
 #ifndef BARMAN_H
 #define BARMAN_H
 #include <pthread.h> 
-
+#include "serveur.h"
 #include "commande.h"
 #include "produit.h"
 

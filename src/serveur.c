@@ -22,6 +22,7 @@ t_serveur* serveur_nouveau(unsigned int id, struct s_pub* le_pub) {
     res->etat = DISPONIBLE; // On suppose qu'une table est libre en état defaults
     res->la_table = NULL;
     res->les_commandes = NULL;
+    res->les_commandes_pretes = NULL;
     res->nb_commandes = 0;
     res->le_pub = le_pub;
     res->nb_pretes = 0;
@@ -184,6 +185,7 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
     return 0;
 
     }
+
 
 void serveur_attendre_commandes(t_serveur* le_serveur){
     t_barman* barman = le_serveur->le_pub->le_barman;

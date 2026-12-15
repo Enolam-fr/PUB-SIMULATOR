@@ -79,27 +79,29 @@ void* travailler_barman(void* arg){
     t_barman* mon_barman = (t_barman*) arg;
     ecrire_log("logs/barman.log", 0, "Le barman prend son service.", "");
     while(1){
-        t_commande_barman* commande = NULL;
+        t_commande_barman* ma_commande = NULL;
         pthread_mutex_lock(&mon_barman->mutex);
         if(!mon_barman->actif){
             pthread_mutex_unlock(&mon_barman->mutex);
             break;
         }
         if(mon_barman->nb_commandes > 0){
-            commande = mon_barman->commandes_en_attente[0];
+            ma_commande = mon_barman->commandes_en_attente[0];
             mon_barman->commandes_en_attente = &(mon_barman->commandes_en_attente[1]); // décalage de la première commande dispo
         }
         pthread_mutex_unlock(&mon_barman->mutex);
-        if(commande == NULL){
+        if(ma_commande == NULL){
             sleep(1);
             continue;
         }
         // Préparation de la commande
         printf("Commande en préparation !!!");
-        ecrire_log("logs/barman.log", commande->commande->le_client, "Préparation de", commande->commande->le_produit->nom);
-        sleep(commande->commande->le_produit->temps_prepa);
+        ecrire_log("logs/barman.log", ma_commande->commande->le_client, "Préparation de", ma_commande->commande->le_produit->nom);
+        sleep(ma_commande->commande->le_produit->temps_prepa);
         printf("La commande est prête !!! ");
-        ecrire_log("logs/barman.log", commande->commande->le_client, "Commande prête :", commande->commande->le_produit->nom);
+        ma_commande->serveur->les_commandes_pretes[ma_commande->serveur->nb_pretes] = ma_commande;
+
+        ecrire_log("logs/barman.log", ma_commande->commande->le_client, "Commande prête :", ma_commande->commande->le_produit->nom);
     }
     ecrire_log("logs/barman.log", 0, "Le barman termine son service.", "");
     return NULL;

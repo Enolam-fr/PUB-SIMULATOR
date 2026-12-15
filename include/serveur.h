@@ -69,6 +69,7 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table);
 void  serveur_liberer(t_serveur* le_serveur);
 
 
+
 /**
  * Le serveur transmet ses commandes au barman tout en les ajoutant dans la file du barman
  * @param le_serveur le serveur qui envoie ses commandes
