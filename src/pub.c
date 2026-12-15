@@ -177,7 +177,7 @@ void envoyer_produits(t_client_thread* le_client) {
     strcat(buff_reponse, le_client->le_pub->les_produits[0]->nom);
     for(unsigned int i = 1 ; i < le_client->le_pub->nb_produits ; i++) {
         strcat(buff_reponse, ";");
-        strcat(buff_reponse, le_client->le_pub->les_produits[1]->nom);
+        strcat(buff_reponse, le_client->le_pub->les_produits[i]->nom);
     }
     write(le_client->socket_client, buff_reponse, strlen(buff_reponse) + 1);
 }
