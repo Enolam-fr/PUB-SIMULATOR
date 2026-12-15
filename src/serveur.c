@@ -74,8 +74,6 @@ void serveur_liberer(t_serveur* le_serveur) {
 void* serveur_travailler(void* le_serveur) {
     t_serveur* serveur = (t_serveur*) le_serveur;
     struct s_pub* le_pub = serveur->le_pub;
-    ecrire_log("logs/serveurs.log", serveur->id, "Le serveur prend son service.", "");
-
       while (1) { //On laisse 1 pour le moment , idk si on va faire un systeme de fermeture ou pas
 
         pthread_mutex_lock(&le_pub->mutex);
@@ -100,6 +98,8 @@ void* serveur_travailler(void* le_serveur) {
 
             serveur_transmettre_commandes(serveur);
             ecrire_log("logs/serveurs.log", serveur->id, "Commandes transmises au barman.", "");
+
+
 
             serveur_livrer_commandes(serveur);
             ecrire_log("logs/serveurs.log", serveur->id, "Commandes livrées à la", la_table->nom);

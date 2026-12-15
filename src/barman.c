@@ -48,11 +48,38 @@ void fermer_barman(t_barman* barman) {
     free(barman);
 }
 
+
+int ajouter_commande_barman(t_barman* barman,t_commande* commande,struct s_serveur* serveur) {
+    t_commande_barman* element = malloc(sizeof(t_commande_barman));
+    if (element == NULL) {
+        return 1;
+    }
+    element->commande = commande;
+    element->serveur = serveur;
+    pthread_mutex_lock(&barman->mutex);
+    t_commande_barman** nouvelle_file =
+        malloc((barman->nb_commandes + 1) * sizeof(t_commande_barman*));
+    if (nouvelle_file == NULL) {
+        pthread_mutex_unlock(&barman->mutex);
+        free(element);
+        return 1;
+    } 
+    for (int i = 0; i < barman->nb_commandes; i++) { // Décharge toutes les commandes aux niveaux du barman
+        nouvelle_file[i] = barman->commandes_en_attente[i];
+    }
+    nouvelle_file[barman->nb_commandes] = element;
+    free(barman->commandes_en_attente);
+    barman->commandes_en_attente = nouvelle_file;
+    barman->nb_commandes++;
+    pthread_mutex_unlock(&barman->mutex);
+    return 0;
+}
+
 void* travailler_barman(void* arg){
     t_barman* mon_barman = (t_barman*) arg;
     ecrire_log("logs/barman.log", 0, "Le barman prend son service.", "");
     while(1){
-        t_commande* commande = NULL;
+        t_commande_barman* commande = NULL;
         pthread_mutex_lock(&mon_barman->mutex);
         if(!mon_barman->actif){
             pthread_mutex_unlock(&mon_barman->mutex);
@@ -69,10 +96,10 @@ void* travailler_barman(void* arg){
         }
         // Préparation de la commande
         printf("Commande en préparation !!!");
-        ecrire_log("logs/barman.log", commande->le_client, "Préparation de", commande->le_produit->nom);
-        sleep(commande->le_produit->temps_prepa);
+        ecrire_log("logs/barman.log", commande->commande->le_client, "Préparation de", commande->commande->le_produit->nom);
+        sleep(commande->commande->le_produit->temps_prepa);
         printf("La commande est prête !!! ");
-        ecrire_log("logs/barman.log", commande->le_client, "Commande prête :", commande->le_produit->nom);
+        ecrire_log("logs/barman.log", commande->commande->le_client, "Commande prête :", commande->commande->le_produit->nom);
     }
     ecrire_log("logs/barman.log", 0, "Le barman termine son service.", "");
     return NULL;

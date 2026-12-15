@@ -20,6 +20,7 @@ typedef struct s_serveur {
     enum status_serveur etat;
     t_table* la_table;
     t_commande** les_commandes;
+    t_commande** les_commandes_pretes;
     struct s_pub* le_pub;
     pthread_cond_t condition_pretes;
 } t_serveur;

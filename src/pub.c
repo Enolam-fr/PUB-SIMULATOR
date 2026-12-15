@@ -95,9 +95,9 @@ void ouvrir_pub(t_pub* mon_pub) {
         ecrire_log("logs/pub.log", 0, "Erreur, le pub ne peut pas ouvrir.", "");
         return;
     }
-    printf("J'attends des clients (venez stp)...\n");
     ecrire_log("logs/pub.log", mon_pub->port, "Pub ouvert, en attente de clients sur le port", "");
     while (1) {
+        printf("J'attends des clients (venez stp)...\n");
         struct sockaddr_in adresse_client;
         socklen_t taille_adresse = sizeof(adresse_client);
         int socket_client = accept(mon_pub->socket_accueil,(struct sockaddr*) &adresse_client,&taille_adresse);
@@ -182,6 +182,7 @@ void* recevoir_client(void* socket_client) {
         if (nb_lus <= 0) {
             ecrire_log("logs/pub_clients.log", info_client->socket_client, "Client déconnecté.", "");
             connexion_active = 0;
+            break;
         } else {
             buffer[nb_lus] = '\0';
             ecrire_log("logs/pub_clients.log", info_client->socket_client, "Requête reçue :", buffer);
