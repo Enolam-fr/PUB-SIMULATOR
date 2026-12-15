@@ -193,6 +193,57 @@ void installer_client(char* nom_table,t_client_thread* infos_client){
     }
     envoyer_message(infos_client->socket_client,"INSTALLATION:PAS_OK");
 }
+
+void commander_boisson(char* nom_boisson, t_client_thread* infos_client){
+    t_table* la_table = infos_client->sa_table;
+    if(la_table == NULL){
+        envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:PAS_OK"); 
+        return;
+    }
+
+    pthread_mutex_lock(&infos_client->le_pub->mutex);
+
+    for(unsigned int i = 0 ; i < infos_client->le_pub->nb_produits ; i++){
+
+        if(strcmp(nom_boisson, infos_client->le_pub->les_produits[i]->nom) == 0 && la_table->nb_commandes < (int) la_table->nb_clients)
+        {
+            la_table->les_commandes_en_cours[la_table->nb_commandes] = nouvelle_commande(infos_client->socket_client, infos_client->le_pub->les_produits[i]);
+            la_table->nb_commandes++;
+            pthread_mutex_unlock(&infos_client->le_pub->mutex);
+
+            envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:OK");
+
+            ecrire_log("logs/pub_clients.log", infos_client->socket_client, "Commande déposée :", nom_boisson);
+
+            return;
+        }
+    }
+    pthread_mutex_unlock(&infos_client->le_pub->mutex);
+
+    envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:PAS_OK");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void* recevoir_client(void* socket_client) {
     printf("Je suis rentré dans recevoir_client\n");
     t_client_thread* info_client = (t_client_thread*) socket_client;
@@ -239,6 +290,9 @@ void* recevoir_client(void* socket_client) {
         }
         if(commence_par(buffer,"REQUEST_INSTALLATION")){
             installer_client(buffer + 21,info_client);
+        }
+         if(commence_par(buffer, "REQUEST_COMMANDE:")){
+            commander_boisson(buffer + 17, info_client);
         }
     }
     

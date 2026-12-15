@@ -10,6 +10,7 @@
 #include "carte.h"
 #include "table.h"
 #include "barman.h"
+#include "commande.h"
 
 
 typedef struct s_pub {
@@ -72,5 +73,6 @@ void* recevoir_client_thread(void* le_pub);
 void fermer_pub(t_pub* le_pub);
 
 
+void commander_boisson(char* nom_boisson, t_client_thread* infos_client);
 
 #endif
