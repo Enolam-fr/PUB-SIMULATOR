@@ -4,18 +4,25 @@
 #include <pthread.h>
 
 #include "../include/client.h"
+#include "../include/log.h"
 
 void* ecouter_sans_interruption(void* le_client_sans_type) {
     t_client* le_client = (t_client*)le_client_sans_type;
+
     char buff_reception_messages[256];
+
     int nb_lus;
+
+    
     while(1) {
         nb_lus = read(le_client->socket, buff_reception_messages, 255);
         if(nb_lus <= 0) {
             printf("Fin du thread, socket fermé.\n");
+            ecrire_log("logs/client.log", getpid(), "Connexion fermée, fin du thread de réception.", "");
             pthread_exit(NULL);
         }
         buff_reception_messages[nb_lus] = '\0';
+        ecrire_log("logs/client.log", getpid(), "Reçu du pub :", buff_reception_messages);
         if(nb_lus >= 8 && strncmp(buff_reception_messages, "MESSAGE:", 8) == 0) {
             recevoir_message(buff_reception_messages + 8);
         }
@@ -58,6 +65,7 @@ void lancer_nouveau_client() {
 
     // Initiation de la connexion
     initier_connexion(protagoniste);
+    ecrire_log("logs/client.log", getpid(), "Client connecté au pub.", "");
 
     // Thread : gestion des receptions de message
     pthread_t* thread_reception = malloc(sizeof(pthread_t));
@@ -83,6 +91,8 @@ void lancer_nouveau_client() {
             buff_sortant[strlen(buff_sortant) - 1] = '\0';
         }
 
+        ecrire_log("logs/client.log", getpid(), "Saisie :", buff_sortant);
+
         // Interpretation du texte écrit par l'utilisateur
         if(strncmp(buff_sortant, "$tl", 3) == 0) {
             demander_tables_libres(protagoniste);
@@ -100,6 +110,7 @@ void lancer_nouveau_client() {
             appeler_serveur(protagoniste);
         }
         else if(strncmp(buff_sortant, "$q", 2) == 0) {
+            ecrire_log("logs/client.log", getpid(), "Le client quitte le pub.", "");
             terminer_progamme(protagoniste, thread_reception, buff_sortant);
             return;
         }

@@ -6,6 +6,7 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include "../include/pub.h"
+#include "../include/log.h"
 
 
 
@@ -90,8 +91,10 @@ void ouvrir_pub(t_pub* mon_pub) {
     printf("Ouverture du pub !\n");
     if (listen(mon_pub->socket_accueil, 5) == -1) {
         perror("Erreur listen");
+        ecrire_log("logs/pub.log", 0, "Erreur, le pub ne peut pas ouvrir.", "");
         return;
     }
+    ecrire_log("logs/pub.log", mon_pub->port, "Pub ouvert, en attente de clients sur le port", "");
     while (1) {
         printf("J'attends des clients (venez stp)...\n");
         struct sockaddr_in adresse_client;
@@ -102,6 +105,7 @@ void ouvrir_pub(t_pub* mon_pub) {
             continue;
         }
         printf("Ding dong ding dong !! Un client vient de se connecter !\n");
+        ecrire_log("logs/pub.log", socket_client, "Nouveau client connecté depuis", inet_ntoa(adresse_client.sin_addr));
         t_client_thread* infos = malloc(sizeof(t_client_thread));
         if (infos == NULL) {
             perror("Erreur malloc (ouvrir pub)\n");
@@ -113,6 +117,7 @@ void ouvrir_pub(t_pub* mon_pub) {
         pthread_t thread;
         if (pthread_create(&thread, NULL, recevoir_client, infos) != 0) {
             perror("Erreur pthread_create (ouvrir_pub)\n");
+            ecrire_log("logs/pub.log", socket_client, "Création du thread du client échouée.", "");
             free(infos);
             close(socket_client);
             continue;
@@ -156,6 +161,7 @@ void* recevoir_client(void* socket_client) {
     t_client_thread* info_client = (t_client_thread*) socket_client;
     //t_pub* mon_pub = info_client->le_pub;
     char buffer[256];
+    ecrire_log("logs/pub_clients.log", info_client->socket_client, "Début du thread client.", "");
     // int ligne_lus;
     int connexion_active = 1;
     while (connexion_active){
@@ -171,17 +177,24 @@ void* recevoir_client(void* socket_client) {
         //     buffer[ligne_lus] = '\0';
         //     printf("%s\n",buffer);
         // }
-        if(read(info_client->socket_client, buffer, 256) <= 0) {
+        int nb_lus = read(info_client->socket_client, buffer, 255);
+        if (nb_lus <= 0) {
+            ecrire_log("logs/pub_clients.log", info_client->socket_client, "Client déconnecté.", "");
             connexion_active = 0;
             break;
-        };
+        } else {
+            buffer[nb_lus] = '\0';
+            ecrire_log("logs/pub_clients.log", info_client->socket_client, "Requête reçue :", buffer);
+        }
         if(!connexion_active){
             break;
         }
         if (strncmp(buffer,"REQUEST_TABLES_LIBRES", 21) == 0){
             envoyer_tables_libres(info_client->le_pub, info_client->socket_client);
+            ecrire_log("logs/pub_clients.log", info_client->socket_client, "Tables libres envoyées.", "");
         }
     }
+    ecrire_log("logs/pub_clients.log", info_client->socket_client, "Fin du thread client.", "");
     free(info_client);
     return NULL;
 }
