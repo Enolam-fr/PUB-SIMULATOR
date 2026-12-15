@@ -25,6 +25,8 @@ t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
         free(mon_pub);
         exit(EXIT_FAILURE);
     }
+    int reutiliser = 1;
+    setsockopt(mon_pub->socket_accueil, SOL_SOCKET, SO_REUSEADDR, &reutiliser, sizeof(reutiliser));
 
     mon_pub->le_barman = nouveau_barman();
     if (mon_pub->le_barman == NULL){
