@@ -31,6 +31,7 @@ void initier_connexion(t_client* le_client) {
     printf("\n");
     printf("Entrez le port du pub : ");
     scanf("%u", &buff_port);
+    getchar(); // Permet d'enlever le \n et corriger l'erreur d'envoie message
     printf("\n");
 
     // Modification de le_client
