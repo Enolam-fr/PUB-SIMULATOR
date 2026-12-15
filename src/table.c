@@ -8,6 +8,7 @@
 
 #include "../include/commande.h"
 #include "../include/table.h"
+#include "../include/serveur.h"
 
 t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximale) {
     if(capacite_maximale == 0) {
@@ -23,6 +24,7 @@ t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximal
     res->nb_clients = 0;
     res->etat = LIBRE;
     res->les_commandes_en_cours = malloc(sizeof(t_commande*) * capacite_maximale);
+    res->le_pub = NULL;
     for(unsigned int i = 0 ; i < capacite_maximale ; i++) {
         (res->les_commandes_en_cours)[i] = NULL;
     }
@@ -70,21 +72,17 @@ int liberer_client_table(t_table* la_table, int socket_a_liberer) {
     return 1;
 }
 
-void appeler_serveur_table(t_table* la_table) {
-    /**
-     * Méthode pas encore écrite psq t_serveur pas encoe implémenté mais on aura qqch du style :
-     * for(int i = 0 ; i < nb_serveurs ; i++) {
-     *     if(est_libre(les_serveurs[i])) {
-     *         prendre_commandes(les_serveurs[i], la_table);
-     *         for(int i = 0 ; i < la_table->nb_commandes ; i++) {
-     *             liberer_commande(la_table->commandes + i);
-     *         }
-     *         la_table->nb_commandes = 0;
-     *     }
-     * }
-     */
-    la_table = la_table; // Juste pour pas avoir de warnings
+    
+int appeler_serveur_table(struct s_pub* le_pub, t_table* la_table) {
+    if (la_table->nb_commandes < (int) la_table->nb_clients) {
+        return 1;
+    }
+    serveur_appeler(le_pub, la_table);
+    return 0;
 }
+     
+
+
 
 void recevoir_livraison_table(t_table* la_table, t_commande** la_livraison) {
     for(int i = 0 ; la_livraison[i] != NULL ; i++) {

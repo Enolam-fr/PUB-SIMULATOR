@@ -22,6 +22,7 @@ typedef struct s_serveur {
     t_commande** les_commandes;
     struct s_pub* le_pub;
     pthread_cond_t condition_pretes;
+    pthread_t thread;
 } t_serveur;
 
 

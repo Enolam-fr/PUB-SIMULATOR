@@ -18,6 +18,7 @@ typedef struct s_table {
     enum etat_table etat;
     int nb_commandes;
     t_commande** les_commandes_en_cours;
+    struct s_pub* le_pub;
 } t_table;
 
 /**
@@ -49,7 +50,7 @@ int liberer_client_table(t_table* la_table, int socket_a_liberer);
  * @param la_table la table appelant le serveur
  * @return /
  */
-void appeler_serveur_table(t_table* la_table);
+int appeler_serveur_table(struct s_pub* le_pub, t_table* la_table);
 
 /**
  * Envoie à chacun des clients assis à la table la boisson qu'il a commandé si celle-ci est disponible dans la livraison

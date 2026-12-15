@@ -77,6 +77,12 @@ t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
         exit(EXIT_FAILURE);
     }
 
+    mon_pub->les_serveurs = malloc(sizeof(t_serveur*) * 2);
+    for (unsigned int i = 0; i < 2; i++) {
+        mon_pub->les_serveurs[i] = serveur_nouveau(i, mon_pub);
+        pthread_create(&mon_pub->les_serveurs[i]->thread, NULL, serveur_travailler, mon_pub->les_serveurs[i]);
+    }
+
 
 
     int liaison = bind(mon_pub->socket_accueil,(struct sockaddr *)(&(mon_pub->adresse_ip)),sizeof(mon_pub->adresse_ip));
@@ -216,7 +222,6 @@ void commander_boisson(char* nom_boisson, t_client_thread* infos_client){
             envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:OK");
 
             printf("[PUB] Client %d (%s) a commandé : %s\n", infos_client->socket_client, la_table->nom, nom_boisson);
-            fflush(stdout);
             ecrire_log("logs/pub_clients.log", infos_client->socket_client, "Commande déposée :", nom_boisson);
 
             return;
@@ -228,7 +233,25 @@ void commander_boisson(char* nom_boisson, t_client_thread* infos_client){
 }
 
 
+void appeler_serveur_pub(t_client_thread* infos_client){
+    t_table* la_table = infos_client->sa_table;
+    if(la_table == NULL){
+        envoyer_message(infos_client->socket_client, "REPONSE_SERVEUR:PAS_OK");
+        return;
+    }
 
+    pthread_mutex_lock(&infos_client->le_pub->mutex);
+    int res = appeler_serveur_table(infos_client->le_pub, la_table);
+    pthread_mutex_unlock(&infos_client->le_pub->mutex);
+
+    if (res != 0) {
+        envoyer_message(infos_client->socket_client, "REPONSE_SERVEUR:PAS_ASSEZ_DE_COMMANDES");
+        return;
+    }
+    envoyer_message(infos_client->socket_client, "REPONSE_SERVEUR:OK");
+    printf("[PUB] %s a appelé un serveur\n", la_table->nom);
+    ecrire_log("logs/pub_clients.log", infos_client->socket_client, "Serveur appelé par", la_table->nom);
+}
 
 
 
@@ -295,8 +318,11 @@ void* recevoir_client(void* socket_client) {
         if(commence_par(buffer,"REQUEST_INSTALLATION")){
             installer_client(buffer + 21,info_client);
         }
-         if(commence_par(buffer, "REQUEST_COMMANDE:")){
+        if(commence_par(buffer, "REQUEST_COMMANDE:")){
             commander_boisson(buffer + 17, info_client);
+        }
+        if(commence_par(buffer, "REQUEST_SERVEUR")){
+            appeler_serveur_pub(info_client);
         }
     }
     

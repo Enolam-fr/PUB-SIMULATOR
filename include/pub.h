@@ -26,6 +26,7 @@ typedef struct s_pub {
     unsigned int nb_produits;
     pthread_mutex_t mutex;
     t_barman* le_barman;
+    t_serveur** les_serveurs;
 } t_pub;
 
 
