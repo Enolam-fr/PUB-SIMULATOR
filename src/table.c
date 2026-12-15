@@ -29,6 +29,7 @@ t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximal
     res->debut_demande = 0;
     res->nb_clients = 0;
     res->etat = LIBRE;
+    res->etape = PRISE_DE_COMMANDE;
     res->les_commandes_en_cours = malloc(sizeof(t_commande*) * capacite_maximale);
     res->le_pub = NULL;
     for(unsigned int i = 0 ; i < capacite_maximale ; i++) {
@@ -92,6 +93,7 @@ int appeler_serveur_table(struct s_pub* le_pub, t_table* la_table) {
         return 1;
     }
     serveur_appeler(le_pub, la_table);
+    
     return 0;
 }
      
@@ -157,4 +159,10 @@ int tous_ont_accepte(t_table* la_table) {
         }
     }
     return 1;
+}
+
+void changer_etape_table(t_table* la_table, enum etape_table nouvelle_etape) {
+    char* noms_etapes[] = {"prise de commande", "réception du serveur", "commandes en cours", "livraison"};
+    la_table->etape = nouvelle_etape;
+    printf("[PUB] %s : %s\n", la_table->nom, noms_etapes[nouvelle_etape]);
 }

@@ -29,6 +29,12 @@ t_produit** creer_carte(unsigned int* nb_produits) {
             return NULL;
         }
     }
+    
+    carte[0]->quantite = 8; // Biere
+    carte[1]->quantite = 20; // Mojito
+    carte[2]->quantite = 8; // Cafe
+    carte[3]->quantite = 12; // Coca
+    carte[4]->quantite = 9; // Limonade
 
     if (nb_produits != NULL) {
         *nb_produits = NB_PRODUITS_CARTE;
