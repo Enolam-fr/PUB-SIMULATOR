@@ -92,8 +92,8 @@ void ouvrir_pub(t_pub* mon_pub) {
         perror("Erreur listen");
         return;
     }
-    printf("J'attends des clients (venez stp)...\n");
     while (1) {
+        printf("J'attends des clients (venez stp)...\n");
         struct sockaddr_in adresse_client;
         socklen_t taille_adresse = sizeof(adresse_client);
         int socket_client = accept(mon_pub->socket_accueil,(struct sockaddr*) &adresse_client,&taille_adresse);
@@ -171,7 +171,10 @@ void* recevoir_client(void* socket_client) {
         //     buffer[ligne_lus] = '\0';
         //     printf("%s\n",buffer);
         // }
-        read(info_client->socket_client, buffer, 256);
+        if(read(info_client->socket_client, buffer, 256) <= 0) {
+            connexion_active = 0;
+            break;
+        };
         if(!connexion_active){
             break;
         }
