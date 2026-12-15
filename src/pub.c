@@ -182,6 +182,17 @@ void envoyer_produits(t_client_thread* le_client) {
     write(le_client->socket_client, buff_reponse, strlen(buff_reponse) + 1);
 }
 
+void installer_client(char* nom_table,t_client_thread* infos_client){
+    for(unsigned int i = 0 ; i < infos_client->le_pub->nb_tables ; i++){
+        if(strcmp(nom_table,infos_client->le_pub->les_tables[i]->nom) == 0){
+            recevoir_client_table(infos_client->le_pub->les_tables[i],infos_client->socket_client);
+            infos_client->sa_table = infos_client->le_pub->les_tables[i];
+            envoyer_message(infos_client->socket_client,"INSTALLATION:OK");
+            return;
+        }
+    }
+    envoyer_message(infos_client->socket_client,"INSTALLATION:PAS_OK");
+}
 void* recevoir_client(void* socket_client) {
     printf("Je suis rentré dans recevoir_client\n");
     t_client_thread* info_client = (t_client_thread*) socket_client;
@@ -225,6 +236,9 @@ void* recevoir_client(void* socket_client) {
         }
         if(commence_par(buffer, "REQUEST_BOISSONS_DISPO")) {
             envoyer_produits(info_client);
+        }
+        if(commence_par(buffer,"REQUEST_INSTALLATION")){
+            installer_client(buffer + 21,info_client);
         }
     }
     
