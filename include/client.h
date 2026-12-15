@@ -102,6 +102,20 @@ void recevoir_reponse_commande(char* reponse);
 void appeler_serveur(t_client* le_client);
 
 /**
+ * Demande au pub de quitter sa table (le client reste dans le pub)
+ * @param le_client le client qui quitte sa table
+ * @return /
+ */
+void quitter_table(t_client* le_client);
+
+/**
+ * Affiche la reponse du pub à la demande de quitter la table
+ * @param reponse la reponse du pub
+ * @return /
+ */
+void recevoir_reponse_quitter_table(char* reponse);
+
+/**
  * Affiche la reponse du pub à l'appel d'un serveur dans la sortie standard
  * @param reponse la reponse du pub
  * @return /

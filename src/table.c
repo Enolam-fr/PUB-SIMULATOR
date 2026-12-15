@@ -21,6 +21,7 @@ t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximal
     strcpy(res->nom, nom);
     res->capacite_maximale = capacite_maximale;
     res->clients = malloc(sizeof(int) * capacite_maximale);
+    res->derniere_commande = malloc(sizeof(time_t) * capacite_maximale);
     res->nb_clients = 0;
     res->etat = LIBRE;
     res->les_commandes_en_cours = malloc(sizeof(t_commande*) * capacite_maximale);
@@ -29,6 +30,7 @@ t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximal
         (res->les_commandes_en_cours)[i] = NULL;
     }
     res->nb_commandes = 0;
+    res->serveur_appele = 0;
     return res;
 }
 
@@ -37,7 +39,9 @@ int recevoir_client_table(t_table* la_table, int socket_client) {
         fprintf(stderr, "Impossible de recevoir un client, la table est complète.\n");
         return 1;
     }
-    la_table->clients[(la_table->nb_clients)++] = socket_client;
+    la_table->clients[la_table->nb_clients] = socket_client;
+    la_table->derniere_commande[la_table->nb_clients] = time(NULL); // le compteur démarre à l'installation
+    la_table->nb_clients++;
     la_table->etat = OCCUPEE;
     if(la_table->nb_clients == la_table->capacite_maximale) {
         la_table->etat = COMPLETE;
@@ -49,6 +53,7 @@ int liberer_client_table(t_table* la_table, int socket_a_liberer) {
     for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
         if(la_table->clients[i] == socket_a_liberer) {
             la_table->clients[i] = la_table->clients[la_table->nb_clients -1];
+            la_table->derniere_commande[i] = la_table->derniere_commande[la_table->nb_clients -1];
             la_table->nb_clients--;
             la_table->etat = OCCUPEE;
             if(la_table->nb_clients == 0) {
@@ -88,6 +93,7 @@ void recevoir_livraison_table(t_table* la_table, t_commande** la_livraison) {
     for(int i = 0 ; la_livraison[i] != NULL ; i++) {
         for(unsigned int j = 0 ; j < la_table->nb_clients ; j++) {
             if(la_table->clients[j] == la_livraison[i]->le_client) {
+                la_table->derniere_commande[j] = time(NULL); // compteur du videur remis à zéro à la livraison
                 char* buff_ecriture = malloc(sizeof(char) * 256);
                 strcpy(buff_ecriture, "LIVRAISON:");
                 strcat(buff_ecriture, la_livraison[i]->le_produit->nom);
@@ -107,9 +113,26 @@ void liberer_table(t_table* la_table) {
         liberer_commande(la_table->les_commandes_en_cours + i);
     }
     free(la_table->les_commandes_en_cours);
+    free(la_table->derniere_commande);
     free(la_table->clients);
     free(la_table->nom);
     free(la_table);
 }
 
+int client_est_a_table(t_table* la_table, int socket_client) {
+    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
+        if(la_table->clients[i] == socket_client) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
+void noter_commande_client(t_table* la_table, int socket_client) {
+    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
+        if(la_table->clients[i] == socket_client) {
+            la_table->derniere_commande[i] = time(NULL);
+            return;
+        }
+    }
+}

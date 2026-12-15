@@ -162,6 +162,19 @@ void appeler_serveur(t_client* le_client) {
     write(le_client->socket, "REQUEST_SERVEUR", 16);
 }
 
+void quitter_table(t_client* le_client) {
+    // Envoi de la requête au pub
+    write(le_client->socket, "REQUEST_QUITTER_TABLE", 22);
+}
+
+void recevoir_reponse_quitter_table(char* reponse) {
+    if(commence_par(reponse, "OK")) {
+        printf("Vous avez quitté votre table. Vous pouvez vous installer à une autre table.\n");
+    } else {
+        fprintf(stderr, "Impossible de quitter la table : vous n'êtes installé à aucune table.\n");
+    }
+}
+
 void recevoir_reponse_appel_serveur(char* reponse) {
     if(commence_par(reponse, "OK")) {
         printf("Le serveur est passé et a bien pris toutes les commandes. Celles-ci arriveront dans quelques instants.\n");

@@ -14,10 +14,11 @@ enum status_serveur{    // Permet de stocker plusieurs états pour les commandes
 
 
 typedef struct s_serveur {
-    unsigned int id;
+    unsigned int id; 
     int nb_commandes;
     int nb_pretes;
     enum status_serveur etat;
+    unsigned int delai_deplacement_serveur;
     t_table* la_table;
     t_commande** les_commandes;
     struct s_pub* le_pub;

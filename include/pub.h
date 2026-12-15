@@ -12,6 +12,10 @@
 #include "barman.h"
 #include "commande.h"
 
+#define DELAI_AUCUNE_CONSO 60 
+#define DELAI_APPEL_AUTO 5 // secondes après la dernière commande avant que la table appelle un serveur d'elle-même
+#define DELAI_DEPLACEMENT_DEFAUT 5 // valeur initiale du délai de déplacement d'un serveur (secondes)
+
 
 typedef struct s_pub {
     int socket_accueil;
@@ -27,6 +31,7 @@ typedef struct s_pub {
     pthread_mutex_t mutex;
     t_barman* le_barman;
     t_serveur** les_serveurs;
+    pthread_t thread_videur;
 } t_pub;
 
 
@@ -64,6 +69,12 @@ void ouvrir_pub(t_pub* le_pub);
  */
 void* recevoir_client(void* socket_client);
 
+/**
+ * Thread qui renvoie du pub les clients qui ne consomment pas
+ * @param le_pub un pointeur vers le pub surveillé
+ */
+void* surveiller_clients(void* le_pub);
+
 void* recevoir_client_thread(void* le_pub);
 
 /**
@@ -75,5 +86,12 @@ void fermer_pub(t_pub* le_pub);
 
 
 void commander_boisson(char* nom_boisson, t_client_thread* infos_client);
+
+/**
+ * Retire le client de sa table sans le deconnecter du pub
+ * @param infos_client le client qui quitte sa table
+ * @return /
+ */
+void quitter_table_pub(t_client_thread* infos_client);
 
 #endif

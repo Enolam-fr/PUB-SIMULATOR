@@ -25,12 +25,17 @@ t_serveur* serveur_nouveau(unsigned int id, struct s_pub* le_pub) {
     res->nb_commandes = 0;
     res->le_pub = le_pub;
     res->nb_pretes = 0;
+    res->delai_deplacement_serveur = DELAI_DEPLACEMENT_DEFAUT;
     pthread_cond_init(&res->condition_pretes, NULL);
     return res;
 }
 
 
 void serveur_appeler(struct s_pub* le_pub, t_table* la_table) {
+
+    if(la_table->serveur_appele) {
+        return; // un serveur est déjà appelé ou en route pour cette table
+    }
 
     for(unsigned int i = 0 ; i < le_pub->nb_appels ; i++) {
         if(le_pub->file_appels[i] == la_table) {
@@ -45,6 +50,7 @@ void serveur_appeler(struct s_pub* le_pub, t_table* la_table) {
     }
 
     le_pub->file_appels[le_pub->nb_appels] = la_table;
+    la_table->serveur_appele = 1;
     
     le_pub->nb_appels++;
     ecrire_log("logs/pub.log", la_table->id, "Appel d'un serveur par", la_table->nom);
@@ -92,6 +98,12 @@ void* serveur_travailler(void* le_serveur) {
 
         le_pub->nb_appels--;
         ecrire_log("logs/serveurs.log", serveur->id, "Va à la", la_table->nom);
+
+        // Déplacement jusqu'à la table : on rend le mutex pour ne pas bloquer le pub pendant le trajet
+        pthread_mutex_unlock(&le_pub->mutex);
+        sleep(serveur->delai_deplacement_serveur);
+        pthread_mutex_lock(&le_pub->mutex);
+        ecrire_log("logs/serveurs.log", serveur->id, "Arrivé à la", la_table->nom);
 
         if (serveur_prendre_commandes(serveur, la_table) == 0) {
             ecrire_log("logs/serveurs.log", serveur->id, "Commandes prises à la", la_table->nom);
@@ -180,6 +192,7 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
     le_serveur->nb_pretes = 0;
     le_serveur->la_table = la_table;
     la_table->nb_commandes = 0;
+    la_table->serveur_appele = 0; // la table pourra rappeler un serveur
 
     le_serveur->etat = COMMANDE_PRISE;
 
