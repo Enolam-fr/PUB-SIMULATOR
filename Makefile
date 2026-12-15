@@ -1,7 +1,7 @@
 opt = -c -Wall -Wextra
 
-main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/commande.o ./build/utils.o ./build/gestionClient.o ./build/barman.o ./build/serveur.o
-	gcc -o main.exe ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/commande.o ./build/utils.o ./build/gestionClient.o ./build/barman.o ./build/serveur.o
+main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/commande.o ./build/utils.o ./build/gestionClient.o ./build/barman.o ./build/serveur.o ./build/produit.o
+	gcc -o main.exe ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build/commande.o ./build/utils.o ./build/gestionClient.o ./build/barman.o ./build/serveur.o ./build/produit.o
 
 ./build/main.o : ./src/main.c
 	gcc ${opt} ./src/main.c -o ./build/main.o
@@ -14,6 +14,9 @@ main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build
 
 ./build/commande.o : ./src/commande.c ./include/commande.h ./include/produit.h ./include/utils.h
 	gcc ${opt} ./src/commande.c -o ./build/commande.o
+
+./build/produit.o : ./src/produit.c ./include/produit.h
+	gcc ${opt} ./src/produit.c -o ./build/produit.o
 
 ./build/client.o : ./src/client.c ./include/client.h ./include/utils.h
 	gcc ${opt} ./src/client.c -o ./build/client.o
