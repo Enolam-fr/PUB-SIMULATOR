@@ -96,10 +96,10 @@ void* travailler_barman(void* arg){
         }
         // Préparation de la commande
         printf("Commande en préparation !!!");
-        ecrire_log("logs/barman.log", commande->le_client, "Préparation de", commande->le_produit->nom);
-        sleep(commande->le_produit->temps_prepa);
+        ecrire_log("logs/barman.log", commande->commande->le_client, "Préparation de", commande->commande->le_produit->nom);
+        sleep(commande->commande->le_produit->temps_prepa);
         printf("La commande est prête !!! ");
-        ecrire_log("logs/barman.log", commande->le_client, "Commande prête :", commande->le_produit->nom);
+        ecrire_log("logs/barman.log", commande->commande->le_client, "Commande prête :", commande->commande->le_produit->nom);
     }
     ecrire_log("logs/barman.log", 0, "Le barman termine son service.", "");
     return NULL;
