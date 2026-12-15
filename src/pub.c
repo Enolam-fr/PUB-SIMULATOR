@@ -114,6 +114,7 @@ void ouvrir_pub(t_pub* mon_pub) {
         }
         infos->socket_client = socket_client;
         infos->le_pub = mon_pub;
+        infos->sa_table = NULL;
         pthread_t thread;
         if (pthread_create(&thread, NULL, recevoir_client, infos) != 0) {
             perror("Erreur pthread_create (ouvrir_pub)\n");
@@ -156,6 +157,19 @@ void envoyer_tables_libres(t_pub* le_pub, int socket_client) {
     write(socket_client, buffer_reponse, strlen(buffer_reponse) + 1);
 }
 
+void envoyer_message_table(t_client_thread* le_client, char* le_message) {
+    if(le_client->sa_table == NULL) {
+        write(le_client->socket_client, "Impossible d'envoyer un message si le client n'est pas assis.", 62);
+        return;
+    }
+    char buff_reponse[256];
+    strcpy(buff_reponse, "MESSAGE:");
+    strcat(buff_reponse, le_message);
+    for(unsigned int i = 0 ; i < le_client->sa_table->nb_clients ; i++) {
+        write(le_client->sa_table->clients[i], buff_reponse, strlen(buff_reponse) + 1);
+    }
+}
+
 void* recevoir_client(void* socket_client) {
     printf("Je suis rentré dans recevoir_client\n");
     t_client_thread* info_client = (t_client_thread*) socket_client;
@@ -192,6 +206,10 @@ void* recevoir_client(void* socket_client) {
         if (strncmp(buffer,"REQUEST_TABLES_LIBRES", 21) == 0){
             envoyer_tables_libres(info_client->le_pub, info_client->socket_client);
             ecrire_log("logs/pub_clients.log", info_client->socket_client, "Tables libres envoyées.", "");
+        }
+        if(strncmp(buffer, "MESSAGE:", 8) == 0) {
+            envoyer_message_table(info_client, buffer + 8);
+            // Ecrire log
         }
     }
     ecrire_log("logs/pub_clients.log", info_client->socket_client, "Fin du thread client.", "");

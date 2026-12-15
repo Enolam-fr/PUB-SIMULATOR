@@ -31,6 +31,7 @@ typedef struct s_pub {
 typedef struct s_client_thread {
     int socket_client;
     t_pub* le_pub;
+    t_table* sa_table;
 } t_client_thread;
 
 /**
