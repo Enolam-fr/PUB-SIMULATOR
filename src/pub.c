@@ -23,6 +23,17 @@ t_pub* nouveau_pub(unsigned int port){
         free(mon_pub);
         exit(EXIT_FAILURE);
     }
+
+    mon_pub->le_barman = nouveau_barman();
+    if (mon_pub->le_barman == NULL){
+        fprintf(stderr,"Ajout d'un barman échoué.\n");
+        free(mon_pub);
+        exit(EXIT_FAILURE);
+    }
+
+    mon_pub->file_appels = malloc(mon_pub->nb_tables * sizeof(t_table*));
+    mon_pub->nb_appels = 0;
+
     mon_pub->port = port;
 
     mon_pub->adresse_ip.sin_addr.s_addr = INADDR_ANY; // Il écoutera partout comme ça
@@ -94,7 +105,9 @@ void envoyer_message(int socket_client,const char* message){
 void fermer_pub(t_pub* pub) {
     if (pub != NULL) {
         close(pub->socket_accueil);
+        fermer_barman(pub->le_barman);
         free(pub);
+      
     }
 }
 

@@ -8,6 +8,7 @@
 #include <pthread.h>
 #include "produit.h"
 #include "table.h"
+#include "barman.h"
 
 
 typedef struct s_pub {
@@ -16,9 +17,13 @@ typedef struct s_pub {
     struct sockaddr_in adresse_ip;
     t_table** les_tables;
     unsigned int nb_tables;
+    t_table** file_appels;
+    unsigned int nb_appels;
+    pthread_cond_t cond_appels;
     t_produit** les_produits;
     unsigned int nb_produits;
     pthread_mutex_t mutex;
+    t_barman* le_barman;
 } t_pub;
 
 
@@ -63,6 +68,7 @@ void* recevoir_client_thread(void* le_pub);
  * @param le_pub Pointeur vers le serveur à fermer.
  */
 void fermer_pub(t_pub* le_pub);
+
 
 
 #endif
