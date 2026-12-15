@@ -8,6 +8,7 @@
 
 #include "../include/pub.h"
 #include "../include/serveur.h"
+#include "../include/log.h"
 
 
 
@@ -39,12 +40,14 @@ void serveur_appeler(struct s_pub* le_pub, t_table* la_table) {
 
     if (le_pub->nb_appels >= le_pub->nb_tables) {
         fprintf(stderr, "File d'appels pleine (serveur_appeler)\n");
+        ecrire_log("logs/pub.log", la_table->id, "File d'appels pleine, appel ignoré :", la_table->nom);
         return;
     }
 
     le_pub->file_appels[le_pub->nb_appels] = la_table;
     
     le_pub->nb_appels++;
+    ecrire_log("logs/pub.log", la_table->id, "Appel d'un serveur par", la_table->nom);
     pthread_cond_signal(&le_pub->condition_appels);
 }
 
@@ -71,6 +74,7 @@ void serveur_liberer(t_serveur* le_serveur) {
 void* serveur_travailler(void* le_serveur) {
     t_serveur* serveur = (t_serveur*) le_serveur;
     struct s_pub* le_pub = serveur->le_pub;
+    ecrire_log("logs/serveurs.log", serveur->id, "Le serveur prend son service.", "");
 
       while (1) { //On laisse 1 pour le moment , idk si on va faire un systeme de fermeture ou pas
 
@@ -89,12 +93,19 @@ void* serveur_travailler(void* le_serveur) {
         }
 
         le_pub->nb_appels--;
+        ecrire_log("logs/serveurs.log", serveur->id, "Va à la", la_table->nom);
 
         if (serveur_prendre_commandes(serveur, la_table) == 0) {
+            ecrire_log("logs/serveurs.log", serveur->id, "Commandes prises à la", la_table->nom);
 
             serveur_transmettre_commandes(serveur);
+            ecrire_log("logs/serveurs.log", serveur->id, "Commandes transmises au barman.", "");
 
             serveur_livrer_commandes(serveur);
+            ecrire_log("logs/serveurs.log", serveur->id, "Commandes livrées à la", la_table->nom);
+        }
+        else {
+            ecrire_log("logs/serveurs.log", serveur->id, "Commandes incomplètes, rien n'est pris à la", la_table->nom);
         }
 
         pthread_mutex_unlock(&le_pub->mutex);

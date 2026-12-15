@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <time.h>
 #include "../include/barman.h"
+#include "../include/log.h"
 
 
 
@@ -15,6 +16,7 @@ t_barman* nouveau_barman(void) {
     if (barman == NULL) {
         return NULL;
     }
+    
     barman->commandes_en_attente = NULL;
     barman->nb_commandes = 0;
     barman->stock = NULL;
@@ -48,6 +50,7 @@ void fermer_barman(t_barman* barman) {
 
 void* travailler_barman(void* arg){
     t_barman* mon_barman = (t_barman*) arg;
+    ecrire_log("logs/barman.log", 0, "Le barman prend son service.", "");
     while(1){
         t_commande* commande = NULL;
         pthread_mutex_lock(&mon_barman->mutex);
@@ -66,8 +69,11 @@ void* travailler_barman(void* arg){
         }
         // Préparation de la commande
         printf("Commande en préparation !!!");
+        ecrire_log("logs/barman.log", commande->le_client, "Préparation de", commande->le_produit->nom);
         sleep(commande->le_produit->temps_prepa);
         printf("La commande est prête !!! ");
+        ecrire_log("logs/barman.log", commande->le_client, "Commande prête :", commande->le_produit->nom);
     }
+    ecrire_log("logs/barman.log", 0, "Le barman termine son service.", "");
     return NULL;
 }
