@@ -22,7 +22,6 @@ t_serveur* serveur_nouveau(unsigned int id, struct s_pub* le_pub) {
     res->etat = DISPONIBLE; // On suppose qu'une table est libre en état defaults
     res->la_table = NULL;
     res->les_commandes = NULL;
-    res->les_commandes_pretes = NULL;
     res->nb_commandes = 0;
     res->le_pub = le_pub;
     res->nb_pretes = 0;
@@ -101,6 +100,9 @@ void* serveur_travailler(void* le_serveur) {
             ecrire_log("logs/serveurs.log", serveur->id, "Commandes transmises au barman.", "");
 
 
+            pthread_mutex_unlock(&le_pub->mutex);   
+            serveur_attendre_commandes(serveur);
+            pthread_mutex_lock(&le_pub->mutex);    
 
             serveur_livrer_commandes(serveur);
             ecrire_log("logs/serveurs.log", serveur->id, "Commandes livrées à la", la_table->nom);
@@ -139,14 +141,13 @@ void serveur_livrer_commandes(t_serveur* le_serveur) {
 
 void serveur_transmettre_commandes(t_serveur* le_serveur) {
 
-    le_serveur = le_serveur;
-     //le_serveur->etat = TRANSMISSION;
+    le_serveur->etat = TRANSMISSION;
 
-     //for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
+     for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
 
-     //   ajouter_commande_barman(le_serveur->le_pub->le_barman, le_serveur->les_commandes[i]);
+    ajouter_commande_barman(le_serveur->le_pub->le_barman, le_serveur->les_commandes[i], le_serveur);
     
-     //}
+    }
 
 }
 

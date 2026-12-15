@@ -87,7 +87,10 @@ void* travailler_barman(void* arg){
         }
         if(mon_barman->nb_commandes > 0){
             ma_commande = mon_barman->commandes_en_attente[0];
-            mon_barman->commandes_en_attente = &(mon_barman->commandes_en_attente[1]); // décalage de la première commande dispo
+           for (int i = 1; i < mon_barman->nb_commandes; i++) {
+                mon_barman->commandes_en_attente[i - 1] = mon_barman->commandes_en_attente[i];
+            }
+            mon_barman->nb_commandes--;
         }
         pthread_mutex_unlock(&mon_barman->mutex);
         if(ma_commande == NULL){
@@ -99,10 +102,14 @@ void* travailler_barman(void* arg){
         ecrire_log("logs/barman.log", ma_commande->commande->le_client, "Préparation de", ma_commande->commande->le_produit->nom);
         sleep(ma_commande->commande->le_produit->temps_prepa);
         printf("La commande est prête !!! ");
-        // Ne marche pas encore
+        pthread_mutex_lock(&mon_barman->mutex);
+        ma_commande->serveur->nb_pretes++;
+        pthread_cond_signal(&ma_commande->serveur->condition_pretes);
+        pthread_mutex_unlock(&mon_barman->mutex);
         // ma_commande->serveur->les_commandes_pretes[ma_commande->serveur->(nb_pretes)] = ma_commande;
 
         ecrire_log("logs/barman.log", ma_commande->commande->le_client, "Commande prête :", ma_commande->commande->le_produit->nom);
+        free(ma_commande);
     }
     ecrire_log("logs/barman.log", 0, "Le barman termine son service.", "");
     return NULL;
