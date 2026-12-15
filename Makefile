@@ -34,7 +34,7 @@ main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build
 	gcc ${opt} ./src/barman.c -o ./build/barman.o
 clean :
 	rm -f ./build/*.o *.exe
-	rm -rf ./logs
+	rm -f ./logs/*.log
 ./build/carte.o : ./src/carte.c ./include/carte.h ./include/produit.h
 	gcc ${opt} ./src/carte.c -o ./build/carte.o
 
