@@ -50,6 +50,12 @@ void* ecouter_sans_interruption(void* arg) {
         else if(commence_par(buf_recu, "INSTALLATION:")) {
             recevoir_reponse_installation(buf_recu + 13);
         }
+        else if(commence_par(buf_recu, "DEMANDE_INSTALLATION:")) {
+            recevoir_demande_installation(buf_recu + 21);
+        }
+        else if(commence_par(buf_recu, "VOTE:")) {
+            recevoir_reponse_vote(buf_recu + 5);
+        }
         else if(commence_par(buf_recu, "QUITTER_TABLE:")) {
             recevoir_reponse_quitter_table(buf_recu + 14);
         }
@@ -100,6 +106,7 @@ void lancer_nouveau_client() {
     printf("$commander <boisson choisie> : pour commander une boisson.\n");
     printf("$appeler : pour appeler un serveur à la table afin que celui-ci prenne les commandes.\n");
     printf("$partir : pour quitter sa table sans quitter le pub.\n");
+    printf("$oui / $non : pour accepter ou refuser un client qui veut s'asseoir à votre table.\n");
     printf("$quitter : pour quitter le programme.\n");
 
     // Boucle principale
@@ -128,6 +135,12 @@ void lancer_nouveau_client() {
         }
         else if(commence_par(saisie, "$appeler")) {
             appeler_serveur(client);
+        }
+        else if(commence_par(saisie, "$oui")) {
+            voter(client, 1);
+        }
+        else if(commence_par(saisie, "$non")) {
+            voter(client, 0);
         }
         else if(commence_par(saisie, "$partir")) {
             quitter_table(client);

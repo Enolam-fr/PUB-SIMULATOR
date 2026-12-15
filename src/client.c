@@ -103,6 +103,14 @@ void s_installer(t_client* le_client, char* table_choisie) {
 void recevoir_reponse_installation(char* reponse) {
     if(commence_par(reponse, "OK")) {
         printf("Installé à la table %s\n", reponse + 3);
+    } else if(commence_par(reponse, "ATTENTE")) {
+        printf("Des clients sont déjà assis à cette table : ils votent pour vous accepter ou non...\n");
+    } else if(commence_par(reponse, "REFUSE")) {
+        printf("Un client de la table a refusé votre arrivée. Veuillez choisir une autre table.\n");
+    } else if(commence_par(reponse, "OCCUPEE")) {
+        fprintf(stderr, "Un autre client attend déjà une réponse à cette table. Veuillez réessayer plus tard.\n");
+    } else if(commence_par(reponse, "DEJA_INSTALLE")) {
+        fprintf(stderr, "Vous êtes déjà installé à une table : faites $partir avant d'en changer.\n");
     } else {
         fprintf(stderr, "Impossible de s'installer à la table choisie. Veuillez choisir une autre table.\n");
     }
@@ -167,6 +175,34 @@ void appeler_serveur(t_client* le_client) {
 void quitter_table(t_client* le_client) {
     // Envoi de la requête au pub
     write(le_client->socket, "REQUEST_QUITTER_TABLE", 22);
+}
+
+void voter(t_client* le_client, int accepte) {
+    // Envoi de la requête au pub
+    if(accepte) {
+        write(le_client->socket, "REQUEST_VOTE:OUI", 17);
+    } else {
+        write(le_client->socket, "REQUEST_VOTE:NON", 17);
+    }
+}
+
+void recevoir_demande_installation(char* le_demandeur) {
+    printf("Le client %s demande à s'asseoir à votre table.\n", le_demandeur);
+    printf("$oui pour accepter, $non pour refuser. Sans refus, il sera accepté automatiquement.\n");
+}
+
+void recevoir_reponse_vote(char* reponse) {
+    if(commence_par(reponse, "OK")) {
+        printf("Vote enregistré.\n");
+    } else if(commence_par(reponse, "ACCEPTE")) {
+        printf("Le nouveau client a été accepté à la table.\n");
+    } else if(commence_par(reponse, "REFUSE")) {
+        printf("Le nouveau client a été refusé à la table.\n");
+    } else if(commence_par(reponse, "ANNULE")) {
+        printf("Le client qui demandait à s'asseoir a renoncé.\n");
+    } else {
+        fprintf(stderr, "Impossible de voter : aucune demande d'installation en cours à votre table.\n");
+    }
 }
 
 void recevoir_reponse_quitter_table(char* reponse) {

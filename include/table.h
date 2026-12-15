@@ -22,6 +22,9 @@ typedef struct s_table {
     int* passage_fait; // 1 si le serveur est déjà passé voir ce client depuis sa dernière commande (même indice que clients)
     int passage_demande; // 1 si un serveur doit passer à la table pour un client inactif
     int serveur_appele; // 1 entre l'appel et la prise des commandes par un serveur
+    struct s_client_thread* demandeur; // client qui demande à s'asseoir (NULL si aucune demande en cours)
+    time_t debut_demande; // heure de la demande d'installation en cours
+    int* a_accepte; // 1 si le client a accepté le demandeur (même indice que clients)
     t_commande** les_commandes_en_cours;
     struct s_pub* le_pub;
 } t_table;
@@ -86,5 +89,12 @@ int client_est_a_table(t_table* la_table, int socket_client);
  * @param socket_client le socket du client qui vient de commander
  */
 void noter_commande_client(t_table* la_table, int socket_client);
+
+/**
+ * Indique si tous les clients assis ont accepté le demandeur
+ * @param la_table la table concernée
+ * @return 1 si tout le monde a accepté (ou si la table est vide), 0 sinon
+ */
+int tous_ont_accepte(t_table* la_table);
 
 #endif

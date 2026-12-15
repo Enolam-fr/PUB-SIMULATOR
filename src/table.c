@@ -24,6 +24,9 @@ t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximal
     res->derniere_commande = malloc(sizeof(time_t) * capacite_maximale);
     res->passage_fait = malloc(sizeof(int) * capacite_maximale);
     res->passage_demande = 0;
+    res->a_accepte = malloc(sizeof(int) * capacite_maximale);
+    res->demandeur = NULL;
+    res->debut_demande = 0;
     res->nb_clients = 0;
     res->etat = LIBRE;
     res->les_commandes_en_cours = malloc(sizeof(t_commande*) * capacite_maximale);
@@ -44,6 +47,7 @@ int recevoir_client_table(t_table* la_table, int socket_client) {
     la_table->clients[la_table->nb_clients] = socket_client;
     la_table->derniere_commande[la_table->nb_clients] = time(NULL); // le compteur démarre à l'installation
     la_table->passage_fait[la_table->nb_clients] = 0;
+    la_table->a_accepte[la_table->nb_clients] = 0;
     la_table->nb_clients++;
     la_table->etat = OCCUPEE;
     if(la_table->nb_clients == la_table->capacite_maximale) {
@@ -58,6 +62,7 @@ int liberer_client_table(t_table* la_table, int socket_a_liberer) {
             la_table->clients[i] = la_table->clients[la_table->nb_clients -1];
             la_table->derniere_commande[i] = la_table->derniere_commande[la_table->nb_clients -1];
             la_table->passage_fait[i] = la_table->passage_fait[la_table->nb_clients -1];
+            la_table->a_accepte[i] = la_table->a_accepte[la_table->nb_clients -1];
             la_table->nb_clients--;
             la_table->etat = OCCUPEE;
             if(la_table->nb_clients == 0) {
@@ -120,6 +125,7 @@ void liberer_table(t_table* la_table) {
     free(la_table->les_commandes_en_cours);
     free(la_table->derniere_commande);
     free(la_table->passage_fait);
+    free(la_table->a_accepte);
     free(la_table->clients);
     free(la_table->nom);
     free(la_table);
@@ -142,4 +148,13 @@ void noter_commande_client(t_table* la_table, int socket_client) {
             return;
         }
     }
+}
+
+int tous_ont_accepte(t_table* la_table) {
+    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
+        if(!la_table->a_accepte[i]) {
+            return 0;
+        }
+    }
+    return 1;
 }

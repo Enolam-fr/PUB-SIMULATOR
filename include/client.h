@@ -109,6 +109,28 @@ void appeler_serveur(t_client* le_client);
 void quitter_table(t_client* le_client);
 
 /**
+ * Envoie au pub le vote du client sur la demande d'installation en cours à sa table
+ * @param le_client le client qui vote
+ * @param accepte 1 pour accepter le nouvel arrivant, 0 pour le refuser (veto)
+ * @return /
+ */
+void voter(t_client* le_client, int accepte);
+
+/**
+ * Affiche qu'un nouveau client demande à s'asseoir à la table
+ * @param le_demandeur l'identifiant du client qui demande
+ * @return /
+ */
+void recevoir_demande_installation(char* le_demandeur);
+
+/**
+ * Affiche la réponse du pub concernant un vote
+ * @param reponse la réponse brute du pub
+ * @return /
+ */
+void recevoir_reponse_vote(char* reponse);
+
+/**
  * Affiche la reponse du pub à la demande de quitter la table
  * @param reponse la reponse du pub
  * @return /
