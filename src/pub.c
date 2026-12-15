@@ -305,18 +305,6 @@ void* recevoir_client(void* socket_client) {
     // int ligne_lus;
     int connexion_active = 1;
     while (connexion_active){
-        // ligne_lus = 0;
-        // while(ligne_lus < 255){
-        //     if(read(info_client->socket_client,&caractere,1) <= 0){
-        //         connexion_active = 0;
-        //         break;
-        //     } else if (caractere == '\0'){
-        //         break;
-        //     }
-        //     buffer[ligne_lus++] = caractere;
-        //     buffer[ligne_lus] = '\0';
-        //     printf("%s\n",buffer);
-        // }
         int nb_lus = read(info_client->socket_client, buffer, 255);
         if (nb_lus <= 0) {
             ecrire_log("logs/pub_clients.log", info_client->socket_client, "Client déconnecté.", "");

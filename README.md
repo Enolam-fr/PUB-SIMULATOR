@@ -76,6 +76,7 @@ De Client à Pub :
 - un client peut commander une boisson avec "REQUEST_COMMANDE:&lt;boisson choisie&gt;"
 - un client peut appeler un serveur pour toute une table avec "REQUEST_SERVEUR"
 - un client peut envoyer un message dans le groupe de discussion de la table avec "MESSAGE:&lt;message envoyé par le client&gt;"
+- un client peut quitter la table où il se trouve dans le pub avec "REQUEST_QUITTER_TABLE"
 
 De Pub à Client :
 
