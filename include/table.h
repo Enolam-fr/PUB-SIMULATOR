@@ -19,6 +19,8 @@ typedef struct s_table {
     time_t* derniere_commande; // heure de la dernière commande de chaque client (même indice que clients)
     enum etat_table etat;
     int nb_commandes;
+    int* passage_fait; // 1 si le serveur est déjà passé voir ce client depuis sa dernière commande (même indice que clients)
+    int passage_demande; // 1 si un serveur doit passer à la table pour un client inactif
     int serveur_appele; // 1 entre l'appel et la prise des commandes par un serveur
     t_commande** les_commandes_en_cours;
     struct s_pub* le_pub;

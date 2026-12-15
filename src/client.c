@@ -152,6 +152,8 @@ void passer_commande(t_client* le_client, char* boisson_choisie) {
 void recevoir_reponse_commande(char* reponse) {
     if(commence_par(reponse, "OK")) {
         printf("Commande déposée. Elle reste sur la table en attendant qu'un serveur arrive.\n");
+    } else if(commence_par(reponse, "RUPTURE")) {
+        printf("Désolé, ce produit est en rupture de stock. Veuillez commander une autre boisson.\n");
     } else {
         fprintf(stderr, "Impossible de commander la boisson choisie. Veuillez commander une autre boisson.\n");
     }

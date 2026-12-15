@@ -53,6 +53,11 @@ void* ecouter_sans_interruption(void* arg) {
         else if(commence_par(buf_recu, "QUITTER_TABLE:")) {
             recevoir_reponse_quitter_table(buf_recu + 14);
         }
+        else if(commence_par(buf_recu, "PASSAGE_SERVEUR")) {
+            printf("Le serveur passe à votre table : désirez-vous consommer autre chose ?\n");
+            printf("Oui : $commander <boisson>. Non : $partir pour libérer la table.\n");
+            ecrire_log("logs/client.log", getpid(), "Le serveur demande si on reprend quelque chose.", "");
+        }
         else if(commence_par(buf_recu, "RENVOYE")) {
             printf("Vous avez été renvoyé du pub car vous ne consommiez pas.\n");
             ecrire_log("logs/client.log", getpid(), "Renvoyé du pub.", "");

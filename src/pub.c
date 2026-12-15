@@ -8,6 +8,7 @@
 #include <time.h>
 #include "../include/pub.h"
 #include "../include/log.h"
+#include "../include/serveur.h"
 #include "../include/utils.h"
 
 
@@ -36,10 +37,10 @@ t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
         exit(EXIT_FAILURE);
     }
 
-    // Une table n'est jamais deux fois dans la file : nb_tables cases suffisent
+    
     mon_pub->file_appels = malloc(sizeof(t_table*) * nb_tables);
     if (mon_pub->file_appels == NULL){
-        fprintf(stderr,"Erreur d'allocation de la file d'appels\n");
+        fprintf(stderr,"Erreur d'allocation de la file d'appels\n"); // On evite un deuxieme appel de serveur à cause du minuteur et du delai de marche du serveur
         free(mon_pub);
         exit(EXIT_FAILURE);
     }
@@ -220,6 +221,13 @@ void commander_boisson(char* nom_boisson, t_client_thread* infos_client){
 
         if(strcmp(nom_boisson, infos_client->le_pub->les_produits[i]->nom) == 0 && la_table->nb_commandes < (int) la_table->nb_clients)
         {
+            if(infos_client->le_pub->les_produits[i]->quantite == 0){
+                pthread_mutex_unlock(&infos_client->le_pub->mutex);
+                envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:RUPTURE");
+                printf("[PUB] Client %d (%s) : %s en rupture de stock, commande refusée\n", infos_client->socket_client, la_table->nom, nom_boisson);
+                ecrire_log("logs/pub_clients.log", infos_client->socket_client, "Commande refusée (rupture) :", nom_boisson);
+                return;
+            }
             la_table->les_commandes_en_cours[la_table->nb_commandes] = nouvelle_commande(infos_client->socket_client, infos_client->le_pub->les_produits[i]);
             la_table->nb_commandes++;
             noter_commande_client(la_table, infos_client->socket_client);
@@ -386,6 +394,18 @@ void* surveiller_clients(void* le_pub) {
                 if (!la_table->serveur_appele && time(NULL) - plus_recente >= DELAI_APPEL_AUTO) {
                     appeler_serveur_table(mon_pub, la_table); // un seul appel tant qu'aucun serveur n'a pris les commandes
                     printf("[PUB] %s appelle un serveur (appel auto)\n", la_table->nom);
+                }
+            }
+
+            // Passage spontané : un client ne commande plus depuis DELAI_PASSAGE_SERVEUR s -> un serveur vient le voir
+            if (!la_table->passage_demande) {
+                for (unsigned int j = 0; j < la_table->nb_clients; j++) {
+                    if (!la_table->passage_fait[j] && time(NULL) - la_table->derniere_commande[j] > DELAI_PASSAGE_SERVEUR) {
+                        la_table->passage_demande = 1;
+                        serveur_appeler(mon_pub, la_table); // sans condition sur les commandes (ne fait rien si un serveur vient déjà)
+                        printf("[PUB] Un serveur va passer à la %s\n", la_table->nom);
+                        break;
+                    }
                 }
             }
 
