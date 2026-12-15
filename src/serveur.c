@@ -120,6 +120,38 @@ void serveur_transmettre_commandes(t_serveur* le_serveur) {
         ajouter_commande_barman(le_serveur->le_pub->le_barman, le_serveur->les_commandes[i]);
     
     }
+
+
 }
+
+int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
+  
+
+    if( (int) la_table->nb_clients != la_table->nb_commandes){
+
+            return 1;
+        }
+    
+    le_serveur->les_commandes = malloc(la_table->nb_commandes * sizeof(t_commande*));
+
+
+    if (le_serveur->les_commandes == NULL) {
+        return 1;
+    }
+
+
+    for (int i = 0; i < la_table->nb_commandes; i++) {
+
+        le_serveur->les_commandes[i] = la_table->les_commandes_en_cours[i];
+
+    }
+
+    le_serveur->nb_commandes = la_table->nb_commandes;
+
+    le_serveur->etat = COMMANDE_PRISE;
+
+    }
+
+
 
 
