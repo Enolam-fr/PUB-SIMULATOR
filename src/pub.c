@@ -55,8 +55,11 @@ t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
     mon_pub->les_tables[nb_tables] = NULL;
     mon_pub->nb_tables = nb_tables;
 
-    mon_pub->les_produits = NULL;
-    mon_pub->nb_produits = 0;
+    mon_pub->les_produits = creer_carte(&mon_pub->nb_produits);
+    if (mon_pub->les_produits == NULL) {
+        free(mon_pub);
+        exit(EXIT_FAILURE);
+    }
 
     if (pthread_mutex_init(&mon_pub->mutex,NULL) != 0){
         fprintf(stderr,"Erreur d'initialisation du mutex\n");

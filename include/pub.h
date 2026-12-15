@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <pthread.h>
 #include "produit.h"
+#include "carte.h"
 #include "table.h"
 #include "barman.h"
 
