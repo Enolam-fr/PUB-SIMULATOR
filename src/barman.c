@@ -66,7 +66,7 @@ void* travailler_barman(void* arg){
         }
         // Préparation de la commande
         printf("Commande en préparation !!!");
-        sleep(commande->le_produit->temps_de_preparation);
+        sleep(commande->le_produit->temps_prepa);
         printf("La commande est prête !!! ");
     }
     return NULL;
