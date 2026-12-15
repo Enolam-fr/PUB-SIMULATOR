@@ -213,6 +213,8 @@ void commander_boisson(char* nom_boisson, t_client_thread* infos_client){
 
             envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:OK");
 
+            printf("[PUB] Client %d (%s) a commandé : %s\n", infos_client->socket_client, la_table->nom, nom_boisson);
+            fflush(stdout);
             ecrire_log("logs/pub_clients.log", infos_client->socket_client, "Commande déposée :", nom_boisson);
 
             return;
