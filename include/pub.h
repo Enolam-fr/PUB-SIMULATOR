@@ -38,7 +38,7 @@ typedef struct s_client_thread {
  * @param port Port sur lequel le serveur écoutera les connexions.
  * @return Pointeur vers le serveur créé.
  */
-t_pub* nouveau_pub(unsigned int port);
+t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables);
 
 
 /**

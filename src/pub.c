@@ -9,7 +9,7 @@
 
 
 
-t_pub* nouveau_pub(unsigned int port){
+t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
     t_pub* mon_pub = malloc(sizeof(t_pub));
     if(mon_pub == NULL){
         fprintf(stderr,"Allocation de mémoire du pub échouée.\n");
@@ -31,17 +31,24 @@ t_pub* nouveau_pub(unsigned int port){
         exit(EXIT_FAILURE);
     }
 
-    mon_pub->file_appels = malloc(mon_pub->nb_tables * sizeof(t_table*));
-    mon_pub->nb_appels = 0;
-
     mon_pub->port = port;
 
     mon_pub->adresse_ip.sin_addr.s_addr = INADDR_ANY; // Il écoutera partout comme ça
     mon_pub->adresse_ip.sin_family = AF_INET;
     mon_pub->adresse_ip.sin_port = htons(port);
 
-    mon_pub->les_tables = NULL;
-    mon_pub->nb_tables = 0;
+    mon_pub->les_tables = malloc(sizeof(t_table*) * (nb_tables + 1));
+    for(unsigned int i = 0 ; i < nb_tables ; i++) {
+        char nom[30];
+        snprintf(nom, sizeof(nom), "TABLE%u", i);
+        mon_pub->les_tables[i] = nouvelle_table(i, nom, 5);
+    }
+    mon_pub->les_tables[nb_tables] = NULL;
+    mon_pub->nb_tables = nb_tables;
+
+    mon_pub->file_appels = malloc(mon_pub->nb_tables * sizeof(t_table*));
+    mon_pub->nb_appels = 0;
+
     mon_pub->les_produits = NULL;
     mon_pub->nb_produits = 0;
     if (pthread_mutex_init(&mon_pub->mutex,NULL) != 0){

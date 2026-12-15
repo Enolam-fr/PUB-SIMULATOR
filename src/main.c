@@ -12,7 +12,7 @@
 int main(int argc, char** argv) {
     if(argc >= 2 && strcmp(argv[1], "pub") == 0) {
         unsigned int mon_port = 80;
-        t_pub* mon_pub = nouveau_pub(mon_port);
+        t_pub* mon_pub = nouveau_pub(mon_port, 10);
         ouvrir_pub(mon_pub);
     } else {
         lancer_nouveau_client();
