@@ -213,6 +213,7 @@ void* recevoir_client(void* socket_client) {
             // Ecrire log
         }
     }
+    
     ecrire_log("logs/pub_clients.log", info_client->socket_client, "Fin du thread client.", "");
     free(info_client);
     return NULL;
