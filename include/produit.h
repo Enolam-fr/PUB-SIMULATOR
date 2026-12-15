@@ -3,13 +3,13 @@
 
 typedef struct s_produit {
     unsigned int id;
-    char* nom;
-    char* recette;
-    unsigned int temps_de_preparation;
+    const char* nom;
+    const char* recette;
+    unsigned int temps_prepa;
 } t_produit;
 
-t_produit* nouveau_produit(unsigned int id, char* nom, char* recette, unsigned int temps_de_preparation);
+t_produit* produit_nouveau (unsigned int id, const char* nom, const char* recette, unsigned int temps_de_prepa);
 
-void liberer_produit(t_produit* le_produit);
+void produit_liberer(t_produit* le_produit);
 
 #endif
