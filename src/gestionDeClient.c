@@ -50,6 +50,12 @@ void* ecouter_sans_interruption(void* arg) {
         else if(commence_par(buf_recu, "INSTALLATION:")) {
             recevoir_reponse_installation(buf_recu + 13);
         }
+        else if(commence_par(buf_recu, "RENVOYE")) {
+            printf("Vous avez été renvoyé du pub car vous ne consommiez pas.\n");
+            ecrire_log("logs/client.log", getpid(), "Renvoyé du pub.", "");
+            close(le_client->socket);
+            exit(EXIT_SUCCESS);
+        }
         else {
             printf("Message du Pub : %s\n", buf_recu);
         }

@@ -5,6 +5,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
+#include <time.h>
 #include "../include/pub.h"
 #include "../include/log.h"
 #include "../include/utils.h"
@@ -82,6 +83,7 @@ t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
         mon_pub->les_serveurs[i] = serveur_nouveau(i, mon_pub);
         pthread_create(&mon_pub->les_serveurs[i]->thread, NULL, serveur_travailler, mon_pub->les_serveurs[i]);
     }
+    pthread_create(&mon_pub->thread_videur, NULL, surveiller_clients, mon_pub);
 
 
 
@@ -191,14 +193,17 @@ void envoyer_produits(t_client_thread* le_client) {
 }
 
 void installer_client(char* nom_table,t_client_thread* infos_client){
+    pthread_mutex_lock(&infos_client->le_pub->mutex);
     for(unsigned int i = 0 ; i < infos_client->le_pub->nb_tables ; i++){
         if(strcmp(nom_table,infos_client->le_pub->les_tables[i]->nom) == 0){
             recevoir_client_table(infos_client->le_pub->les_tables[i],infos_client->socket_client);
             infos_client->sa_table = infos_client->le_pub->les_tables[i];
+            pthread_mutex_unlock(&infos_client->le_pub->mutex);
             envoyer_message(infos_client->socket_client,"INSTALLATION:OK");
             return;
         }
     }
+    pthread_mutex_unlock(&infos_client->le_pub->mutex);
     envoyer_message(infos_client->socket_client,"INSTALLATION:PAS_OK");
 }
 
@@ -217,6 +222,7 @@ void commander_boisson(char* nom_boisson, t_client_thread* infos_client){
         {
             la_table->les_commandes_en_cours[la_table->nb_commandes] = nouvelle_commande(infos_client->socket_client, infos_client->le_pub->les_produits[i]);
             la_table->nb_commandes++;
+            noter_commande_client(la_table, infos_client->socket_client);
             pthread_mutex_unlock(&infos_client->le_pub->mutex);
 
             envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:OK");
@@ -326,7 +332,53 @@ void* recevoir_client(void* socket_client) {
         }
     }
     
+    // Le client est parti ou a été renvoyé : on libère sa place
+    pthread_mutex_lock(&info_client->le_pub->mutex);
+    if(info_client->sa_table != NULL && client_est_a_table(info_client->sa_table, info_client->socket_client)) {
+        liberer_client_table(info_client->sa_table, info_client->socket_client);
+    }
+    pthread_mutex_unlock(&info_client->le_pub->mutex);
+    close(info_client->socket_client);
+
     ecrire_log("logs/pub_clients.log", info_client->socket_client, "Fin du thread client.", "");
     free(info_client);
+    return NULL;
+}
+
+void* surveiller_clients(void* le_pub) {
+    t_pub* mon_pub = (t_pub*) le_pub;
+    while (1) {
+        sleep(5);
+        pthread_mutex_lock(&mon_pub->mutex);
+        for (unsigned int i = 0; i < mon_pub->nb_tables; i++) {
+            t_table* la_table = mon_pub->les_tables[i];
+
+            // Minuteur : tout le monde a commandé depuis DELAI_APPEL_AUTO s -> la table appelle un serveur
+            if (la_table->nb_clients > 0 && la_table->nb_commandes == (int) la_table->nb_clients) {
+                time_t plus_recente = 0;
+                for (unsigned int j = 0; j < la_table->nb_clients; j++) {
+                    if (la_table->derniere_commande[j] > plus_recente) {
+                        plus_recente = la_table->derniere_commande[j];
+                    }
+                }
+                if (time(NULL) - plus_recente >= DELAI_APPEL_AUTO) {
+                    appeler_serveur_table(mon_pub, la_table); // serveur_appeler ignore une table déjà dans la file
+                }
+            }
+
+            for (unsigned int j = 0; j < la_table->nb_clients; j++) {
+                if (time(NULL) - la_table->derniere_commande[j] > DELAI_AUCUNE_CONSO) {
+                    int socket_client = la_table->clients[j];
+                    // MSG_NOSIGNAL : pas de plantage du pub si le client est déjà parti
+                    send(socket_client, "RENVOYE", 8, MSG_NOSIGNAL);
+                    liberer_client_table(la_table, socket_client);
+                    shutdown(socket_client, SHUT_RDWR); // débloque le read() du thread recevoir_client
+                    ecrire_log("logs/pub_clients.log", socket_client, "Client renvoyé (ne consomme pas) de la", la_table->nom);
+                    j--; // liberer_client_table a mis un autre client à l'indice j
+                }
+            }
+        }
+        pthread_mutex_unlock(&mon_pub->mutex);
+    }
     return NULL;
 }

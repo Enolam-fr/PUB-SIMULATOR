@@ -1,6 +1,7 @@
 #ifndef TABLE_H
 #define TABLE_H
 
+#include <time.h>
 #include "commande.h"
 
 enum etat_table {
@@ -15,6 +16,7 @@ typedef struct s_table {
     unsigned int capacite_maximale;
     unsigned int nb_clients;
     int* clients;
+    time_t* derniere_commande; // heure de la dernière commande de chaque client (même indice que clients)
     enum etat_table etat;
     int nb_commandes;
     t_commande** les_commandes_en_cours;
@@ -66,5 +68,20 @@ void recevoir_livraison_table(t_table* la_table, t_commande** la_livraison);
  * @return /
  */
 void liberer_table(t_table* la_table); // liberer de la mémoire
+
+/**
+ * Indique si le client est assis à la table
+ * @param la_table la table concernée
+ * @param socket_client le socket du client cherché
+ * @return 1 si le client est à la table, 0 sinon
+ */
+int client_est_a_table(t_table* la_table, int socket_client);
+
+/**
+ * Note l'heure de la dernière commande du client
+ * @param la_table la table du client
+ * @param socket_client le socket du client qui vient de commander
+ */
+void noter_commande_client(t_table* la_table, int socket_client);
 
 #endif

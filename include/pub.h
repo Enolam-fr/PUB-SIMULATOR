@@ -12,6 +12,9 @@
 #include "barman.h"
 #include "commande.h"
 
+#define DELAI_AUCUNE_CONSO 15 
+#define DELAI_APPEL_AUTO 5 // secondes après la dernière commande avant que la table appelle un serveur d'elle-même
+
 
 typedef struct s_pub {
     int socket_accueil;
@@ -27,6 +30,7 @@ typedef struct s_pub {
     pthread_mutex_t mutex;
     t_barman* le_barman;
     t_serveur** les_serveurs;
+    pthread_t thread_videur;
 } t_pub;
 
 
@@ -63,6 +67,12 @@ void ouvrir_pub(t_pub* le_pub);
  * @return NULL à la fin de l'exécution du thread.
  */
 void* recevoir_client(void* socket_client);
+
+/**
+ * Thread qui renvoie du pub les clients qui ne consomment pas
+ * @param le_pub un pointeur vers le pub surveillé
+ */
+void* surveiller_clients(void* le_pub);
 
 void* recevoir_client_thread(void* le_pub);
 
