@@ -171,6 +171,17 @@ void envoyer_message_table(t_client_thread* le_client, char* le_message) {
     }
 }
 
+void envoyer_produits(t_client_thread* le_client) {
+    char buff_reponse[256];
+    strcpy(buff_reponse, "BOISSONS:");
+    strcat(buff_reponse, le_client->le_pub->les_produits[0]->nom);
+    for(unsigned int i = 1 ; i < le_client->le_pub->nb_produits ; i++) {
+        strcat(buff_reponse, ";");
+        strcat(buff_reponse, le_client->le_pub->les_produits[1]->nom);
+    }
+    write(le_client->socket_client, buff_reponse, strlen(buff_reponse) + 1);
+}
+
 void* recevoir_client(void* socket_client) {
     printf("Je suis rentré dans recevoir_client\n");
     t_client_thread* info_client = (t_client_thread*) socket_client;
@@ -208,9 +219,12 @@ void* recevoir_client(void* socket_client) {
             envoyer_tables_libres(info_client->le_pub, info_client->socket_client);
             ecrire_log("logs/pub_clients.log", info_client->socket_client, "Tables libres envoyées.", "");
         }
-        if(strncmp(buffer, "MESSAGE:", 8) == 0) {
+        if(commence_par(buffer, "MESSAGE:")) {
             envoyer_message_table(info_client, buffer + 8);
             // Ecrire log
+        }
+        if(commence_par(buffer, "REQUEST_BOISSONS_DISPO")) {
+            envoyer_produits(info_client);
         }
     }
     ecrire_log("logs/pub_clients.log", info_client->socket_client, "Fin du thread client.", "");
