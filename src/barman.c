@@ -5,6 +5,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
+#include <time.h>
 #include "../include/barman.h"
 
 
@@ -46,5 +47,27 @@ void fermer_barman(t_barman* barman) {
 }
 
 void* travailler_barman(void* arg){
-    return arg;
+    t_barman* mon_barman = (t_barman*) arg;
+    while(1){
+        t_commande* commande = NULL;
+        pthread_mutex_lock(&mon_barman->mutex);
+        if(!mon_barman->actif){
+            pthread_mutex_unlock(&mon_barman->mutex);
+            break;
+        }
+        if(mon_barman->nb_commandes > 0){
+            commande = mon_barman->commandes_en_attente[0];
+            mon_barman->commandes_en_attente = &(mon_barman->commandes_en_attente[1]); // décalage de la première commande dispo
+        }
+        pthread_mutex_unlock(&mon_barman->mutex);
+        if(commande == NULL){
+            sleep(1);
+            continue;
+        }
+        // Préparation de la commande
+        printf("Commande en préparation !!!");
+        sleep(commande->le_produit->temps_de_preparation);
+        printf("La commande est prête !!! ");
+    }
+    return NULL;
 }
