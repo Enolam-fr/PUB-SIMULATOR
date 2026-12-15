@@ -163,7 +163,7 @@ void recevoir_reponse_commande(char* reponse) {
     } else if(commence_par(reponse, "RUPTURE")) {
         printf("Désolé, ce produit est en rupture de stock. Veuillez commander une autre boisson.\n");
     } else {
-        fprintf(stderr, "Impossible de commander la boisson choisie. Veuillez commander une autre boisson.\n");
+        fprintf(stderr, "Impossible de commander la boisson choisie. Peut-être votre commande n'a t-elle pas encore été récupérée ?\n");
     }
 }
 

@@ -150,11 +150,14 @@ void fermer_pub(t_pub* pub) {
     if (pub != NULL) {
         close(pub->socket_accueil);
         fermer_barman(pub->le_barman);
+        for(unsigned int i = 0 ; i < pub->nb_tables ; i++) {
+            liberer_table(pub->les_tables[i]);
+        }
         pthread_cond_destroy(&pub->condition_appels);
         pthread_mutex_destroy(&pub->mutex);
         free(pub->file_appels);
         free(pub);
-      
+        printf("Pub fermé car il n'y a plus de clients dans celui-ci.\n");
     }
 }
 
@@ -408,6 +411,15 @@ void quitter_table_pub(t_client_thread* infos_client){
     ecrire_log("logs/pub_clients.log", infos_client->socket_client, "A quitté la", la_table->nom);
 }
 
+int toutes_tables_vides(t_pub* le_pub) {
+    for(unsigned int i = 0 ; i < le_pub->nb_tables ; i++) {
+        if(le_pub->les_tables[i]->nb_clients != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 void* recevoir_client(void* socket_client) {
     printf("Je suis rentré dans recevoir_client\n");
     t_client_thread* info_client = (t_client_thread*) socket_client;
@@ -468,7 +480,13 @@ void* recevoir_client(void* socket_client) {
     close(info_client->socket_client);
 
     ecrire_log("logs/pub_clients.log", info_client->socket_client, "Fin du thread client.", "");
+
+    // Vérification, si c'était le dernier client à partir alors fermeture du pub
+    if(toutes_tables_vides(info_client->le_pub)) {
+        fermer_pub(info_client->le_pub);
+    }
     free(info_client);
+
     return NULL;
 }
 

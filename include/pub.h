@@ -12,7 +12,7 @@
 #include "barman.h"
 #include "commande.h"
 
-#define DELAI_AUCUNE_CONSO 60 
+#define DELAI_AUCUNE_CONSO 120 
 #define DELAI_PASSAGE_SERVEUR 30 // secondes sans commande avant que le serveur passe demander au client s'il reprend quelque chose
 #define DELAI_APPEL_AUTO 5 // secondes après la dernière commande avant que la table appelle un serveur d'elle-même
 #define DELAI_DEPLACEMENT_DEFAUT 5 // valeur initiale du délai de déplacement d'un serveur (secondes)
@@ -59,8 +59,6 @@ t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables);
  */
 void ouvrir_pub(t_pub* le_pub);
 
-
-
 /**
  * Attend et réceptionne la connexion d'un client.
  *
@@ -95,6 +93,8 @@ void commander_boisson(char* nom_boisson, t_client_thread* infos_client);
  * @return /
  */
 void quitter_table_pub(t_client_thread* infos_client);
+
+int toutes_tables_vides(t_pub* le_pub);
 
 /**
  * Enregistre le vote (OUI ou NON) d'un client assis sur la demande d'installation en cours à sa table.
