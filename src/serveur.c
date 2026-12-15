@@ -13,6 +13,10 @@
 
 t_serveur* serveur_nouveau(unsigned int id, struct s_pub* le_pub) {
     t_serveur* res = malloc(sizeof(t_serveur));
+    if (res == NULL) {
+        fprintf(stderr, "Erreur malloc (serveur_nouveau)\n");
+        return NULL;
+    }
     res->id = id;
     res->etat = DISPONIBLE; // On suppose qu'une table est libre en état defaults
     res->la_table = NULL;
@@ -31,6 +35,11 @@ void serveur_appeler(struct s_pub* le_pub, t_table* la_table) {
         if(le_pub->file_appels[i] == la_table) {
             return; // on ne prend pas deux fois la même table
         }
+    }
+
+    if (le_pub->nb_appels >= le_pub->nb_tables) {
+        fprintf(stderr, "File d'appels pleine (serveur_appeler)\n");
+        return;
     }
 
     le_pub->file_appels[le_pub->nb_appels] = la_table;
@@ -137,7 +146,8 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
             return 1;
         }
     
-    le_serveur->les_commandes = malloc(la_table->nb_commandes * sizeof(t_commande*));
+    // +1 : le tableau finit par NULL (recevoir_livraison_table s'arrête dessus)
+    le_serveur->les_commandes = malloc((la_table->nb_commandes + 1) * sizeof(t_commande*));
 
 
     if (le_serveur->les_commandes == NULL) {
@@ -148,10 +158,15 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
     for (int i = 0; i < la_table->nb_commandes; i++) {
 
         le_serveur->les_commandes[i] = la_table->les_commandes_en_cours[i];
+        la_table->les_commandes_en_cours[i] = NULL; // le serveur devient propriétaire : pas de double free
 
     }
+    le_serveur->les_commandes[la_table->nb_commandes] = NULL;
 
     le_serveur->nb_commandes = la_table->nb_commandes;
+    le_serveur->nb_pretes = 0;
+    le_serveur->la_table = la_table;
+    la_table->nb_commandes = 0;
 
     le_serveur->etat = COMMANDE_PRISE;
 
@@ -162,7 +177,10 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
 void serveur_attendre_commandes(t_serveur* le_serveur){
     t_barman* barman = le_serveur->le_pub->le_barman;
     pthread_mutex_lock(&barman->mutex);
-
+    while (le_serveur->nb_pretes < le_serveur->nb_commandes) {
+        pthread_cond_wait(&le_serveur->condition_pretes, &barman->mutex);
+    }
+    pthread_mutex_unlock(&barman->mutex);
 }
 
 

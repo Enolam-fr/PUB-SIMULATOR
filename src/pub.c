@@ -31,7 +31,13 @@ t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
         exit(EXIT_FAILURE);
     }
 
-    mon_pub->file_appels = NULL;
+    // Une table n'est jamais deux fois dans la file : nb_tables cases suffisent
+    mon_pub->file_appels = malloc(sizeof(t_table*) * nb_tables);
+    if (mon_pub->file_appels == NULL){
+        fprintf(stderr,"Erreur d'allocation de la file d'appels\n");
+        free(mon_pub);
+        exit(EXIT_FAILURE);
+    }
     mon_pub->nb_appels = 0;
 
     mon_pub->port = port;
@@ -125,6 +131,7 @@ void fermer_pub(t_pub* pub) {
         fermer_barman(pub->le_barman);
         pthread_cond_destroy(&pub->condition_appels);
         pthread_mutex_destroy(&pub->mutex);
+        free(pub->file_appels);
         free(pub);
       
     }
