@@ -482,9 +482,9 @@ void* recevoir_client(void* socket_client) {
     ecrire_log("logs/pub_clients.log", info_client->socket_client, "Fin du thread client.", "");
 
     // Vérification, si c'était le dernier client à partir alors fermeture du pub
-    if(toutes_tables_vides(info_client->le_pub)) {
-        fermer_pub(info_client->le_pub);
-    }
+    // if(toutes_tables_vides(info_client->le_pub)) {
+    //     fermer_pub(info_client->le_pub);
+    // }
     free(info_client);
 
     return NULL;
