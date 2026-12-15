@@ -85,4 +85,6 @@ int client_est_a_table(t_table* la_table, int socket_client);
  */
 void noter_commande_client(t_table* la_table, int socket_client);
 
+int ajouter_commande(t_table* la_table, int socket_commandeur, t_produit* produit);
+
 #endif

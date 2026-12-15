@@ -216,26 +216,27 @@ void commander_boisson(char* nom_boisson, t_client_thread* infos_client){
 
     pthread_mutex_lock(&infos_client->le_pub->mutex);
 
+    // Récupératon du produit depuis le nom donné par le client
+    t_produit* le_produit = NULL;
     for(unsigned int i = 0 ; i < infos_client->le_pub->nb_produits ; i++){
-
-        if(strcmp(nom_boisson, infos_client->le_pub->les_produits[i]->nom) == 0 && la_table->nb_commandes < (int) la_table->nb_clients)
-        {
-            la_table->les_commandes_en_cours[la_table->nb_commandes] = nouvelle_commande(infos_client->socket_client, infos_client->le_pub->les_produits[i]);
-            la_table->nb_commandes++;
-            noter_commande_client(la_table, infos_client->socket_client);
-            pthread_mutex_unlock(&infos_client->le_pub->mutex);
-
-            envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:OK");
-
-            printf("[PUB] Client %d (%s) a commandé : %s\n", infos_client->socket_client, la_table->nom, nom_boisson);
-            ecrire_log("logs/pub_clients.log", infos_client->socket_client, "Commande déposée :", nom_boisson);
-
-            return;
+        if(strcmp(nom_boisson, infos_client->le_pub->les_produits[i]->nom) == 0) {
+            le_produit = infos_client->le_pub->les_produits[i];
         }
     }
+
+    int ajout = ajouter_commande(la_table, infos_client->socket_client, le_produit);
     pthread_mutex_unlock(&infos_client->le_pub->mutex);
 
-    envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:PAS_OK");
+    // Envoi de la reponse au client
+    if(ajout == 0) {
+        envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:OK");
+    } else {
+        envoyer_message(infos_client->socket_client, "REPONSE_COMMANDE:PAS_OK");
+    }
+
+    // Logs
+    printf("[PUB] Client %d (%s) a commandé : %s\n", infos_client->socket_client, la_table->nom, nom_boisson);
+    ecrire_log("logs/pub_clients.log", infos_client->socket_client, "Commande déposée :", nom_boisson);
 }
 
 

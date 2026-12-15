@@ -85,8 +85,41 @@ int appeler_serveur_table(struct s_pub* le_pub, t_table* la_table) {
     serveur_appeler(le_pub, la_table);
     return 0;
 }
-     
 
+void noter_commande_client(t_table* la_table, int socket_client) {
+    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
+        if(la_table->clients[i] == socket_client) {
+            la_table->derniere_commande[i] = time(NULL);
+            return;
+        }
+    }
+}
+
+int ajouter_commande(t_table* la_table, int socket_commandeur, t_produit* produit) {
+    if(produit == NULL) {
+        fprintf(stderr, "Produit non reconnu, impossible d'ajouter commande.\n");
+        return 1;
+    }
+
+    // Vérification que le client n'a pas deja commandé
+    for(int i = 0 ; i < la_table->nb_commandes ; i++) {
+        if(la_table->les_commandes_en_cours[i]->le_client == socket_commandeur) {
+            fprintf(stderr, "Impossible pour un client de commander deux fois.\n");
+            return 1;
+        }
+    }
+
+    // Garde normalement tout le temps vraie mais il vaut mieux être prudent
+    if(la_table->nb_commandes < (int)la_table->nb_clients)
+    {
+        la_table->les_commandes_en_cours[la_table->nb_commandes] = nouvelle_commande(socket_commandeur, produit);
+        la_table->nb_commandes++;
+        noter_commande_client(la_table, socket_commandeur);
+        return 0;
+    }
+    
+    return 1;
+}
 
 
 void recevoir_livraison_table(t_table* la_table, t_commande** la_livraison) {
@@ -128,11 +161,3 @@ int client_est_a_table(t_table* la_table, int socket_client) {
     return 0;
 }
 
-void noter_commande_client(t_table* la_table, int socket_client) {
-    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
-        if(la_table->clients[i] == socket_client) {
-            la_table->derniere_commande[i] = time(NULL);
-            return;
-        }
-    }
-}
