@@ -2,47 +2,49 @@
 #include <stdlib.h>
 #include "../include/carte.h"
 
-typedef struct {
-    char* nom;
-    char* recette;
-    unsigned int temps;
-} t_modele;
-
-static const t_modele MODELES[] = {
-    {"Biere",    "Tirer la pression",            2},
-    {"Mojito",   "Rhum, menthe, citron, sucre",  5},
-    {"Cafe",     "Expresso",                     1},
-    {"Coca",     "Verser dans un verre",         1},
-    {"Whisky",   "Servir sec",                   2},
-    {"Limonade", "Citron, eau gazeuse, sucre",   3},
-};
+#define NB_PRODUITS_CARTE 6
 
 t_produit** creer_carte(unsigned int* nb_produits) {
-    unsigned int nb = sizeof(MODELES) / sizeof(MODELES[0]);
-    t_produit** carte = malloc((nb + 1) * sizeof(t_produit*));
+    t_produit** carte = malloc((NB_PRODUITS_CARTE + 1) * sizeof(t_produit*));
     if (carte == NULL) {
         fprintf(stderr, "Allocation de la carte echouee.\n");
         return NULL;
     }
 
-    for (unsigned int i = 0; i < nb; i++) {
-        carte[i] = nouveau_produit(i, MODELES[i].nom, MODELES[i].recette, MODELES[i].temps);
+    carte[0] = nouveau_produit(0, "Biere", "Tirer la pression", 2);
+    carte[1] = nouveau_produit(1, "Mojito", "Rhum, menthe, citron, sucre", 5);
+    carte[2] = nouveau_produit(2, "Cafe", "Expresso", 1);
+    carte[3] = nouveau_produit(3, "Coca", "Verser dans un verre", 1);
+    carte[4] = nouveau_produit(4, "Whisky", "Servir sec", 2);
+    carte[5] = nouveau_produit(5, "Limonade", "Citron, eau gazeuse, sucre", 3);
+    carte[NB_PRODUITS_CARTE] = NULL;
+
+    for (unsigned int i = 0; i < NB_PRODUITS_CARTE; i++) {
         if (carte[i] == NULL) {
-            carte[i] = NULL;
-            liberer_carte(carte);
+            fprintf(stderr, "Creation du produit %u echouee.\n", i);
+            for (unsigned int j = 0; j < NB_PRODUITS_CARTE; j++) {
+                liberer_produit(carte[j]);
+            }
+            free(carte);
             return NULL;
         }
     }
-    carte[nb] = NULL;
 
-    if (nb_produits != NULL) *nb_produits = nb;
+    if (nb_produits != NULL) {
+        *nb_produits = NB_PRODUITS_CARTE;
+    }
     return carte;
 }
 
 void liberer_carte(t_produit** la_carte) {
-    if (la_carte == NULL) return;
+    if (la_carte == NULL) {
+        fprintf(stderr, "Liberation d'une carte NULL.\n");
+        return;
+    }
     for (unsigned int i = 0; la_carte[i] != NULL; i++) {
+
         liberer_produit(la_carte[i]);
     }
+    
     free(la_carte);
 }
