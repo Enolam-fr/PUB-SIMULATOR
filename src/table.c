@@ -9,13 +9,15 @@
 #include "../include/commande.h"
 #include "../include/table.h"
 
-t_table* nouvelle_table(unsigned int id, unsigned int capacite_maximale) {
+t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximale) {
     if(capacite_maximale == 0) {
         fprintf(stderr, "Table non valide. Veuillez entrer une capacité supérieure à zero.");
         exit(EXIT_FAILURE);
     }
     t_table* res = malloc(sizeof(t_table));
     res->id = id;
+    res->nom = malloc(strlen(nom) + 1);
+    strcpy(res->nom, nom);
     res->capacite_maximale = capacite_maximale;
     res->clients = malloc(sizeof(int) * capacite_maximale);
     res->nb_clients = 0;
@@ -108,6 +110,7 @@ void liberer_table(t_table* la_table) {
     }
     free(la_table->les_commandes_en_cours);
     free(la_table->clients);
+    free(la_table->nom);
     free(la_table);
 }
 

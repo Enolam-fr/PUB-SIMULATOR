@@ -98,7 +98,16 @@ void fermer_pub(t_pub* pub) {
     }
 }
 
-
+void envoyer_tables_libres(t_pub* le_pub, int socket_client) {
+    char buffer_reponse[256];
+    strcpy(buffer_reponse, "TABLES_LIBRES:");
+    strcat(buffer_reponse, le_pub->les_tables[0]->nom);
+    for(unsigned int i = 1 ; i < le_pub->nb_tables ; i++) {
+        strcat(buffer_reponse, ";");
+        strcat(buffer_reponse, le_pub->les_tables[i]->nom);
+    }
+    write(socket_client, buffer_reponse, strlen(buffer_reponse) + 1);
+}
 
 void* recevoir_client(void* socket_client) {
     printf("Je suis rentré dans recevoir_client\n");
@@ -125,7 +134,7 @@ void* recevoir_client(void* socket_client) {
             break;
         }
         if (strncmp(buffer,"REQUEST_TABLES_LIBRES", 21) == 0){
-            envoyer_message(info_client->socket_client,"ZIZI");
+            envoyer_tables_libres(info_client->le_pub, info_client->socket_client);
         }
     }
     free(info_client);

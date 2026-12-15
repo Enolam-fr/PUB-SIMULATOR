@@ -11,6 +11,7 @@ enum etat_table {
 
 typedef struct s_table {
     unsigned int id;
+    char* nom;
     unsigned int capacite_maximale;
     unsigned int nb_clients;
     int* clients;
@@ -25,7 +26,7 @@ typedef struct s_table {
  * @param capacite_maximale le nombre maximum de clients qui pourront s'asseoir à cette table
  * @return un pointeur vers la table ainsi crée
  */
-t_table* nouvelle_table(unsigned int id, unsigned int capacite_maximale);
+t_table* nouvelle_table(unsigned int id, char* nom, unsigned int capacite_maximale);
 
 /**
  * La table concernée ajoute le client à ajouter dans la liste de ses clients et modifie son état en conéquent
