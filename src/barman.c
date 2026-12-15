@@ -57,14 +57,14 @@ int ajouter_commande_barman(t_barman* barman,t_commande* commande,struct s_serve
     element->commande = commande;
     element->serveur = serveur;
     pthread_mutex_lock(&barman->mutex);
-    t_commande_barman** nouvelle_file =
-        malloc((barman->nb_commandes + 1) * sizeof(t_commande_barman*));
+    t_commande_barman** nouvelle_file = malloc((barman->nb_commandes + 1) * sizeof(t_commande_barman*));
     if (nouvelle_file == NULL) {
         pthread_mutex_unlock(&barman->mutex);
         free(element);
         return 1;
-    } 
-    for (int i = 0; i < barman->nb_commandes; i++) { // Décharge toutes les commandes aux niveaux du barman
+    }
+
+    for (int i = 0; i < barman->nb_commandes; i++) { // On recréer toute l'ancienne file.
         nouvelle_file[i] = barman->commandes_en_attente[i];
     }
     nouvelle_file[barman->nb_commandes] = element;

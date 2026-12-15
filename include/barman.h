@@ -46,8 +46,8 @@ void* travailler_barman(void* arg);
  * @param commane : la commande a lui passé
  * @param serveur : la provenance de la commande (serveur)
  */
-
 int ajouter_commande_barman(t_barman* barman, t_commande* commande,struct s_serveur* serveur);
+
 // Arrêter et libérer le barman
 void fermer_barman(t_barman* barman);
 
