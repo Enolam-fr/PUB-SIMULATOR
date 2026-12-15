@@ -19,7 +19,7 @@ typedef struct s_pub {
     unsigned int nb_tables;
     t_table** file_appels;
     unsigned int nb_appels;
-    pthread_cond_t cond_appels;
+    pthread_cond_t condition_appels;
     t_produit** les_produits;
     unsigned int nb_produits;
     pthread_mutex_t mutex;

@@ -34,6 +34,7 @@ void serveur_appeler(struct s_pub* le_pub, t_table* la_table) {
     le_pub->file_appels[le_pub->nb_appels] = la_table;
     
     le_pub->nb_appels++;
+    pthread_cond_signal(&le_pub->condition_appels);
 }
 
 
@@ -60,32 +61,34 @@ void* serveur_travailler(void* le_serveur) {
     t_serveur* serveur = (t_serveur*) le_serveur;
     struct s_pub* le_pub = serveur->le_pub;
 
-    while (1) {
+      while (1) { //On laisse 1 pour le moment , idk si on va faire un systeme de fermeture ou pas
+
         pthread_mutex_lock(&le_pub->mutex);
 
-        if (le_pub->nb_appels > 0) {
-        
-            t_table* la_table = le_pub->file_appels[0];
-
-            for (unsigned int i = 0; i < le_pub->nb_appels - 1; i++) {
-
-                le_pub->file_appels[i] = le_pub->file_appels[i + 1];
-
-            }
-            le_pub->nb_appels = le_pub->nb_appels - 1;
-
-            if (serveur_prendre_commandes(serveur, la_table) == 0) {
-
-                serveur_transmettre_commandes(serveur);
-
-                serveur_livrer_commandes(serveur);
-            }
-            
+        while (le_pub->nb_appels == 0) {
+            pthread_cond_wait(&le_pub->condition_appels, &le_pub->mutex); // en attente qu'une table appelle le serveur
         }
-        // serveur_liberer(serveur); en attente  de savoir si on fait un pub qui ferme ou nn
+
+        t_table* la_table = le_pub->file_appels[0];
+
+        for (unsigned int i = 0; i < le_pub->nb_appels - 1; i++) {
+
+            le_pub->file_appels[i] = le_pub->file_appels[i+1];
+
+        }
+
+        le_pub->nb_appels--;
+
+        if (serveur_prendre_commandes(serveur, la_table) == 0) {
+
+            serveur_transmettre_commandes(serveur);
+
+            serveur_livrer_commandes(serveur);
+        }
+
         pthread_mutex_unlock(&le_pub->mutex);
-        sleep(1); 
     }
+
 
 
     return NULL;
@@ -112,16 +115,15 @@ void serveur_livrer_commandes(t_serveur* le_serveur) {
 }
 
 void serveur_transmettre_commandes(t_serveur* le_serveur) {
-
-    le_serveur = le_serveur;
-    // le_serveur->etat = TRANSMISSION;
-
-    // for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
-
-    //     ajouter_commande_barman(le_serveur->le_pub->le_barman, le_serveur->les_commandes[i]);
     
-    // }
+    le_serveur = le_serveur;
+     //le_serveur->etat = TRANSMISSION;
 
+     //for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
+
+     //   ajouter_commande_barman(le_serveur->le_pub->le_barman, le_serveur->les_commandes[i]);
+    
+     //}
 
 }
 
