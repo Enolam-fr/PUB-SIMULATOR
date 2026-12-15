@@ -113,13 +113,14 @@ void serveur_livrer_commandes(t_serveur* le_serveur) {
 
 void serveur_transmettre_commandes(t_serveur* le_serveur) {
 
-    le_serveur->etat = TRANSMISSION;
+    le_serveur = le_serveur;
+    // le_serveur->etat = TRANSMISSION;
 
-    for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
+    // for(int i = 0 ; i < le_serveur->nb_commandes ; i++) {
 
-        ajouter_commande_barman(le_serveur->le_pub->le_barman, le_serveur->les_commandes[i]);
+    //     ajouter_commande_barman(le_serveur->le_pub->le_barman, le_serveur->les_commandes[i]);
     
-    }
+    // }
 
 
 }
@@ -149,6 +150,8 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
     le_serveur->nb_commandes = la_table->nb_commandes;
 
     le_serveur->etat = COMMANDE_PRISE;
+
+    return 0;
 
     }
 

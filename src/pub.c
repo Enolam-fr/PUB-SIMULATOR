@@ -31,6 +31,9 @@ t_pub* nouveau_pub(unsigned int port){
         exit(EXIT_FAILURE);
     }
 
+    mon_pub->file_appels = malloc(mon_pub->nb_tables * sizeof(t_table*));
+    mon_pub->nb_appels = 0;
+
     mon_pub->port = port;
 
     mon_pub->adresse_ip.sin_addr.s_addr = INADDR_ANY; // Il écoutera partout comme ça

@@ -17,6 +17,9 @@ typedef struct s_pub {
     struct sockaddr_in adresse_ip;
     t_table** les_tables;
     unsigned int nb_tables;
+    t_table** file_appels;
+    unsigned int nb_appels;
+    pthread_cond_t cond_appels;
     t_produit** les_produits;
     unsigned int nb_produits;
     pthread_mutex_t mutex;
