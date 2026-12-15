@@ -31,7 +31,7 @@ t_pub* nouveau_pub(unsigned int port){
         exit(EXIT_FAILURE);
     }
 
-    mon_pub->file_appels = NULL
+    mon_pub->file_appels = NULL;
     mon_pub->nb_appels = 0;
 
     mon_pub->port = port;
