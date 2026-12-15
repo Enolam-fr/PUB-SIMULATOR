@@ -99,7 +99,8 @@ void* travailler_barman(void* arg){
         ecrire_log("logs/barman.log", ma_commande->commande->le_client, "Préparation de", ma_commande->commande->le_produit->nom);
         sleep(ma_commande->commande->le_produit->temps_prepa);
         printf("La commande est prête !!! ");
-        ma_commande->serveur->les_commandes_pretes[ma_commande->serveur->nb_pretes] = ma_commande;
+        // Ne marche pas encore
+        // ma_commande->serveur->les_commandes_pretes[ma_commande->serveur->(nb_pretes)] = ma_commande;
 
         ecrire_log("logs/barman.log", ma_commande->commande->le_client, "Commande prête :", ma_commande->commande->le_produit->nom);
     }
