@@ -97,15 +97,6 @@ int appeler_serveur_table(struct s_pub* le_pub, t_table* la_table) {
     return 0;
 }
 
-void noter_commande_client(t_table* la_table, int socket_client) {
-    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
-        if(la_table->clients[i] == socket_client) {
-            la_table->derniere_commande[i] = time(NULL);
-            return;
-        }
-    }
-}
-
 int ajouter_commande(t_table* la_table, int socket_commandeur, t_produit* produit) {
     if(produit == NULL) {
         fprintf(stderr, "Produit non reconnu, impossible d'ajouter commande.\n");
