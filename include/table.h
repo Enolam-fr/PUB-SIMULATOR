@@ -10,6 +10,14 @@ enum etat_table {
     COMPLETE,
 };
 
+// Etape du service à la table (indépendante du nombre de clients assis)
+enum etape_table {
+    PRISE_DE_COMMANDE,      // les clients choisissent leurs boissons
+    RECEPTION_SERVEUR,      // un serveur a été appelé et vient à la table
+    COMMANDES_EN_COURS,     // le serveur a pris les commandes, le barman les prépare
+    LIVRAISON_TABLE,        // le serveur sert les boissons
+};
+
 typedef struct s_table {
     unsigned int id;
     char* nom;
@@ -18,8 +26,14 @@ typedef struct s_table {
     int* clients;
     time_t* derniere_commande; // heure de la dernière commande de chaque client (même indice que clients)
     enum etat_table etat;
+    enum etape_table etape;
     int nb_commandes;
+    int* passage_fait; // 1 si le serveur est déjà passé voir ce client depuis sa dernière commande (même indice que clients)
+    int passage_demande; // 1 si un serveur doit passer à la table pour un client inactif
     int serveur_appele; // 1 entre l'appel et la prise des commandes par un serveur
+    struct s_client_thread* demandeur; // client qui demande à s'asseoir (NULL si aucune demande en cours)
+    time_t debut_demande; // heure de la demande d'installation en cours
+    int* a_accepte; // 1 si le client a accepté le demandeur (même indice que clients)
     t_commande** les_commandes_en_cours;
     struct s_pub* le_pub;
 } t_table;
@@ -86,5 +100,20 @@ int client_est_a_table(t_table* la_table, int socket_client);
 void noter_commande_client(t_table* la_table, int socket_client);
 
 int ajouter_commande(t_table* la_table, int socket_commandeur, t_produit* produit);
+
+/**
+ * Indique si tous les clients assis ont accepté le demandeur
+ * @param la_table la table concernée
+ * @return 1 si tout le monde a accepté (ou si la table est vide), 0 sinon
+ */
+int tous_ont_accepte(t_table* la_table);
+
+/**
+ * Change l'étape du service à la table et l'affiche côté pub
+ * @param la_table la table concernée
+ * @param nouvelle_etape la nouvelle étape
+ * @return /
+ */
+void changer_etape_table(t_table* la_table, enum etape_table nouvelle_etape);
 
 #endif

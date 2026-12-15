@@ -51,6 +51,9 @@ void serveur_appeler(struct s_pub* le_pub, t_table* la_table) {
 
     le_pub->file_appels[le_pub->nb_appels] = la_table;
     la_table->serveur_appele = 1;
+    if(la_table->etape == PRISE_DE_COMMANDE) {
+        changer_etape_table(la_table, RECEPTION_SERVEUR);
+    }
     
     le_pub->nb_appels++;
     ecrire_log("logs/pub.log", la_table->id, "Appel d'un serveur par", la_table->nom);
@@ -76,6 +79,18 @@ void serveur_liberer(t_serveur* le_serveur) {
 }
 
 
+
+void serveur_passer_table(t_serveur* le_serveur, t_table* la_table) {
+    for (unsigned int j = 0; j < la_table->nb_clients; j++) {
+        if (!la_table->passage_fait[j] && time(NULL) - la_table->derniere_commande[j] > DELAI_PASSAGE_SERVEUR) {
+            // MSG_NOSIGNAL : pas de plantage du pub si le client est déjà parti
+            send(la_table->clients[j], "PASSAGE_SERVEUR", 16, MSG_NOSIGNAL);
+            la_table->passage_fait[j] = 1; // une seule question par période sans commande
+            ecrire_log("logs/serveurs.log", le_serveur->id, "Demande si le client reprend quelque chose à la", la_table->nom);
+        }
+    }
+    la_table->passage_demande = 0;
+}
 
 void* serveur_travailler(void* le_serveur) {
     t_serveur* serveur = (t_serveur*) le_serveur;
@@ -105,6 +120,10 @@ void* serveur_travailler(void* le_serveur) {
         pthread_mutex_lock(&le_pub->mutex);
         ecrire_log("logs/serveurs.log", serveur->id, "Arrivé à la", la_table->nom);
 
+        if (la_table->passage_demande) {
+            serveur_passer_table(serveur, la_table);
+        }
+
         if (serveur_prendre_commandes(serveur, la_table) == 0) {
             ecrire_log("logs/serveurs.log", serveur->id, "Commandes prises à la", la_table->nom);
 
@@ -120,6 +139,10 @@ void* serveur_travailler(void* le_serveur) {
             ecrire_log("logs/serveurs.log", serveur->id, "Commandes livrées à la", la_table->nom);
         }
         else {
+            la_table->serveur_appele = 0; // rien n'est pris : la table pourra rappeler un serveur
+            if(la_table->etape == RECEPTION_SERVEUR) {
+                changer_etape_table(la_table, PRISE_DE_COMMANDE);
+            }
             ecrire_log("logs/serveurs.log", serveur->id, "Commandes incomplètes, rien n'est pris à la", la_table->nom);
         }
 
@@ -135,7 +158,14 @@ void serveur_livrer_commandes(t_serveur* le_serveur) {
     le_serveur->etat = LIVRAISON;
 
     if(le_serveur->la_table != NULL && le_serveur->les_commandes != NULL) {
+        changer_etape_table(le_serveur->la_table, LIVRAISON_TABLE);
         recevoir_livraison_table(le_serveur->la_table, le_serveur->les_commandes);
+        // Si la table a déjà rappelé un serveur pendant la préparation, on attend ce serveur
+        if(le_serveur->la_table->serveur_appele) {
+            changer_etape_table(le_serveur->la_table, RECEPTION_SERVEUR);
+        } else {
+            changer_etape_table(le_serveur->la_table, PRISE_DE_COMMANDE);
+        }
     }
 
     
@@ -193,6 +223,7 @@ int serveur_prendre_commandes(t_serveur* le_serveur, t_table* la_table){
     le_serveur->la_table = la_table;
     la_table->nb_commandes = 0;
     la_table->serveur_appele = 0; // la table pourra rappeler un serveur
+    changer_etape_table(la_table, COMMANDES_EN_COURS);
 
     le_serveur->etat = COMMANDE_PRISE;
 

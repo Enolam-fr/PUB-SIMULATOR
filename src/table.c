@@ -22,8 +22,14 @@ t_table* nouvelle_table(unsigned int id, char*nom, unsigned int capacite_maximal
     res->capacite_maximale = capacite_maximale;
     res->clients = malloc(sizeof(int) * capacite_maximale);
     res->derniere_commande = malloc(sizeof(time_t) * capacite_maximale);
+    res->passage_fait = malloc(sizeof(int) * capacite_maximale);
+    res->passage_demande = 0;
+    res->a_accepte = malloc(sizeof(int) * capacite_maximale);
+    res->demandeur = NULL;
+    res->debut_demande = 0;
     res->nb_clients = 0;
     res->etat = LIBRE;
+    res->etape = PRISE_DE_COMMANDE;
     res->les_commandes_en_cours = malloc(sizeof(t_commande*) * capacite_maximale);
     res->le_pub = NULL;
     for(unsigned int i = 0 ; i < capacite_maximale ; i++) {
@@ -41,6 +47,8 @@ int recevoir_client_table(t_table* la_table, int socket_client) {
     }
     la_table->clients[la_table->nb_clients] = socket_client;
     la_table->derniere_commande[la_table->nb_clients] = time(NULL); // le compteur démarre à l'installation
+    la_table->passage_fait[la_table->nb_clients] = 0;
+    la_table->a_accepte[la_table->nb_clients] = 0;
     la_table->nb_clients++;
     la_table->etat = OCCUPEE;
     if(la_table->nb_clients == la_table->capacite_maximale) {
@@ -54,6 +62,8 @@ int liberer_client_table(t_table* la_table, int socket_a_liberer) {
         if(la_table->clients[i] == socket_a_liberer) {
             la_table->clients[i] = la_table->clients[la_table->nb_clients -1];
             la_table->derniere_commande[i] = la_table->derniere_commande[la_table->nb_clients -1];
+            la_table->passage_fait[i] = la_table->passage_fait[la_table->nb_clients -1];
+            la_table->a_accepte[i] = la_table->a_accepte[la_table->nb_clients -1];
             la_table->nb_clients--;
             la_table->etat = OCCUPEE;
             if(la_table->nb_clients == 0) {
@@ -83,6 +93,7 @@ int appeler_serveur_table(struct s_pub* le_pub, t_table* la_table) {
         return 1;
     }
     serveur_appeler(le_pub, la_table);
+    
     return 0;
 }
 
@@ -127,6 +138,7 @@ void recevoir_livraison_table(t_table* la_table, t_commande** la_livraison) {
         for(unsigned int j = 0 ; j < la_table->nb_clients ; j++) {
             if(la_table->clients[j] == la_livraison[i]->le_client) {
                 la_table->derniere_commande[j] = time(NULL); // compteur du videur remis à zéro à la livraison
+                la_table->passage_fait[j] = 0;
                 char* buff_ecriture = malloc(sizeof(char) * 256);
                 strcpy(buff_ecriture, "LIVRAISON:");
                 strcat(buff_ecriture, la_livraison[i]->le_produit->nom);
@@ -147,6 +159,8 @@ void liberer_table(t_table* la_table) {
     }
     free(la_table->les_commandes_en_cours);
     free(la_table->derniere_commande);
+    free(la_table->passage_fait);
+    free(la_table->a_accepte);
     free(la_table->clients);
     free(la_table->nom);
     free(la_table);
@@ -161,3 +175,27 @@ int client_est_a_table(t_table* la_table, int socket_client) {
     return 0;
 }
 
+void noter_commande_client(t_table* la_table, int socket_client) {
+    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
+        if(la_table->clients[i] == socket_client) {
+            la_table->derniere_commande[i] = time(NULL);
+            la_table->passage_fait[i] = 0;
+            return;
+        }
+    }
+}
+
+int tous_ont_accepte(t_table* la_table) {
+    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
+        if(!la_table->a_accepte[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void changer_etape_table(t_table* la_table, enum etape_table nouvelle_etape) {
+    char* noms_etapes[] = {"prise de commande", "réception du serveur", "commandes en cours", "livraison"};
+    la_table->etape = nouvelle_etape;
+    printf("[PUB] %s : %s\n", la_table->nom, noms_etapes[nouvelle_etape]);
+}

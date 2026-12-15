@@ -13,8 +13,10 @@
 #include "commande.h"
 
 #define DELAI_AUCUNE_CONSO 60 
+#define DELAI_PASSAGE_SERVEUR 30 // secondes sans commande avant que le serveur passe demander au client s'il reprend quelque chose
 #define DELAI_APPEL_AUTO 5 // secondes après la dernière commande avant que la table appelle un serveur d'elle-même
 #define DELAI_DEPLACEMENT_DEFAUT 5 // valeur initiale du délai de déplacement d'un serveur (secondes)
+#define DELAI_VOTE 30 // secondes sans veto avant que le nouvel arrivant soit accepté d'office
 
 
 typedef struct s_pub {
@@ -93,5 +95,14 @@ void commander_boisson(char* nom_boisson, t_client_thread* infos_client);
  * @return /
  */
 void quitter_table_pub(t_client_thread* infos_client);
+
+/**
+ * Enregistre le vote (OUI ou NON) d'un client assis sur la demande d'installation en cours à sa table.
+ * Un seul NON suffit à refuser le nouvel arrivant (veto).
+ * @param choix "OUI" ou "NON"
+ * @param infos_client le client qui vote
+ * @return /
+ */
+void voter_installation(char* choix, t_client_thread* infos_client);
 
 #endif

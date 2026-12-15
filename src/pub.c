@@ -8,6 +8,7 @@
 #include <time.h>
 #include "../include/pub.h"
 #include "../include/log.h"
+#include "../include/serveur.h"
 #include "../include/utils.h"
 
 
@@ -36,10 +37,10 @@ t_pub* nouveau_pub(unsigned int port, unsigned int nb_tables){
         exit(EXIT_FAILURE);
     }
 
-    // Une table n'est jamais deux fois dans la file : nb_tables cases suffisent
+    
     mon_pub->file_appels = malloc(sizeof(t_table*) * nb_tables);
     if (mon_pub->file_appels == NULL){
-        fprintf(stderr,"Erreur d'allocation de la file d'appels\n");
+        fprintf(stderr,"Erreur d'allocation de la file d'appels\n"); // On evite un deuxieme appel de serveur à cause du minuteur et du delai de marche du serveur
         free(mon_pub);
         exit(EXIT_FAILURE);
     }
@@ -192,19 +193,128 @@ void envoyer_produits(t_client_thread* le_client) {
     write(le_client->socket_client, buff_reponse, strlen(buff_reponse) + 1);
 }
 
+// Les fonctions suivantes (jusqu'à installer_client) supposent que le mutex du pub est déjà pris
+
+void envoyer_message_clients_table(t_table* la_table, const char* message) {
+    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
+        envoyer_message(la_table->clients[i], message);
+    }
+}
+
+void accepter_demandeur(t_table* la_table) {
+    t_client_thread* le_demandeur = la_table->demandeur;
+    la_table->demandeur = NULL;
+    envoyer_message_clients_table(la_table, "VOTE:ACCEPTE");
+    recevoir_client_table(la_table, le_demandeur->socket_client);
+    le_demandeur->sa_table = la_table;
+
+    char buff_reponse[256];
+    strcpy(buff_reponse, "INSTALLATION:OK:");
+    strcat(buff_reponse, la_table->nom);
+    envoyer_message(le_demandeur->socket_client, buff_reponse);
+    printf("[PUB] Client %d accepté à la %s\n", le_demandeur->socket_client, la_table->nom);
+    ecrire_log("logs/pub_clients.log", le_demandeur->socket_client, "Accepté à la", la_table->nom);
+}
+
+void refuser_demandeur(t_table* la_table) {
+    t_client_thread* le_demandeur = la_table->demandeur;
+    la_table->demandeur = NULL;
+    envoyer_message_clients_table(la_table, "VOTE:REFUSE");
+    envoyer_message(le_demandeur->socket_client, "INSTALLATION:REFUSE");
+    printf("[PUB] Client %d refusé à la %s (veto)\n", le_demandeur->socket_client, la_table->nom);
+    ecrire_log("logs/pub_clients.log", le_demandeur->socket_client, "Refusé (veto) à la", la_table->nom);
+}
+
+void verifier_demande_table(t_table* la_table) {
+    if(la_table->demandeur != NULL && tous_ont_accepte(la_table)) {
+        accepter_demandeur(la_table);
+    }
+}
+
+void annuler_demande_client(t_pub* le_pub, t_client_thread* infos_client) {
+    for(unsigned int i = 0 ; i < le_pub->nb_tables ; i++) {
+        if(le_pub->les_tables[i]->demandeur == infos_client) {
+            le_pub->les_tables[i]->demandeur = NULL;
+            envoyer_message_clients_table(le_pub->les_tables[i], "VOTE:ANNULE");
+        }
+    }
+}
+
 void installer_client(char* nom_table,t_client_thread* infos_client){
     pthread_mutex_lock(&infos_client->le_pub->mutex);
+    if(infos_client->sa_table != NULL) {
+        pthread_mutex_unlock(&infos_client->le_pub->mutex);
+        envoyer_message(infos_client->socket_client, "INSTALLATION:DEJA_INSTALLE");
+        return;
+    }
+    annuler_demande_client(infos_client->le_pub, infos_client); // une seule demande à la fois par client
+
     for(unsigned int i = 0 ; i < infos_client->le_pub->nb_tables ; i++){
-        if(strcmp(nom_table,infos_client->le_pub->les_tables[i]->nom) == 0){
-            recevoir_client_table(infos_client->le_pub->les_tables[i],infos_client->socket_client);
-            infos_client->sa_table = infos_client->le_pub->les_tables[i];
+        t_table* la_table = infos_client->le_pub->les_tables[i];
+        if(strcmp(nom_table, la_table->nom) == 0){
+            if(la_table->etat == COMPLETE) {
+                pthread_mutex_unlock(&infos_client->le_pub->mutex);
+                envoyer_message(infos_client->socket_client, "INSTALLATION:PAS_OK");
+                return;
+            }
+            if(la_table->demandeur != NULL) {
+                pthread_mutex_unlock(&infos_client->le_pub->mutex);
+                envoyer_message(infos_client->socket_client, "INSTALLATION:OCCUPEE");
+                return;
+            }
+
+            // Table libre : le client s'installe directement
+            if(la_table->nb_clients == 0) {
+                la_table->demandeur = infos_client;
+                accepter_demandeur(la_table);
+                pthread_mutex_unlock(&infos_client->le_pub->mutex);
+                return;
+            }
+
+            // Table occupée : les clients assis votent, un seul refus suffit (veto)
+            la_table->demandeur = infos_client;
+            la_table->debut_demande = time(NULL);
+            for(unsigned int j = 0 ; j < la_table->nb_clients ; j++) {
+                la_table->a_accepte[j] = 0;
+            }
+            char buff_demande[256];
+            snprintf(buff_demande, sizeof(buff_demande), "DEMANDE_INSTALLATION:%d", infos_client->socket_client);
+            envoyer_message_clients_table(la_table, buff_demande);
             pthread_mutex_unlock(&infos_client->le_pub->mutex);
-            envoyer_message(infos_client->socket_client,"INSTALLATION:OK");
+
+            envoyer_message(infos_client->socket_client, "INSTALLATION:ATTENTE");
+            printf("[PUB] Client %d demande à s'asseoir à la %s\n", infos_client->socket_client, la_table->nom);
+            ecrire_log("logs/pub_clients.log", infos_client->socket_client, "Demande à s'asseoir à la", la_table->nom);
             return;
         }
     }
     pthread_mutex_unlock(&infos_client->le_pub->mutex);
     envoyer_message(infos_client->socket_client,"INSTALLATION:PAS_OK");
+}
+
+void voter_installation(char* choix, t_client_thread* infos_client){
+    pthread_mutex_lock(&infos_client->le_pub->mutex);
+    t_table* la_table = infos_client->sa_table;
+    if(la_table == NULL || la_table->demandeur == NULL) {
+        pthread_mutex_unlock(&infos_client->le_pub->mutex);
+        envoyer_message(infos_client->socket_client, "VOTE:PAS_OK");
+        return;
+    }
+
+    if(commence_par(choix, "NON")) {
+        refuser_demandeur(la_table);
+        pthread_mutex_unlock(&infos_client->le_pub->mutex);
+        return;
+    }
+
+    for(unsigned int i = 0 ; i < la_table->nb_clients ; i++) {
+        if(la_table->clients[i] == infos_client->socket_client) {
+            la_table->a_accepte[i] = 1;
+        }
+    }
+    envoyer_message(infos_client->socket_client, "VOTE:OK");
+    verifier_demande_table(la_table);
+    pthread_mutex_unlock(&infos_client->le_pub->mutex);
 }
 
 void commander_boisson(char* nom_boisson, t_client_thread* infos_client){
@@ -288,6 +398,7 @@ void quitter_table_pub(t_client_thread* infos_client){
     pthread_mutex_lock(&infos_client->le_pub->mutex);
     if(client_est_a_table(la_table, infos_client->socket_client)) {
         liberer_client_table(la_table, infos_client->socket_client);
+        verifier_demande_table(la_table); // celui qui part ne bloque plus le vote
     }
     infos_client->sa_table = NULL;
     pthread_mutex_unlock(&infos_client->le_pub->mutex);
@@ -341,12 +452,17 @@ void* recevoir_client(void* socket_client) {
         if(commence_par(buffer, "REQUEST_QUITTER_TABLE")){
             quitter_table_pub(info_client);
         }
+        if(commence_par(buffer, "REQUEST_VOTE:")){
+            voter_installation(buffer + 13, info_client);
+        }
     }
     
     // Le client est parti ou a été renvoyé : on libère sa place
     pthread_mutex_lock(&info_client->le_pub->mutex);
+    annuler_demande_client(info_client->le_pub, info_client); // sa demande d'installation ne doit plus pointer vers lui
     if(info_client->sa_table != NULL && client_est_a_table(info_client->sa_table, info_client->socket_client)) {
         liberer_client_table(info_client->sa_table, info_client->socket_client);
+        verifier_demande_table(info_client->sa_table);
     }
     pthread_mutex_unlock(&info_client->le_pub->mutex);
     close(info_client->socket_client);
@@ -378,6 +494,18 @@ void* surveiller_clients(void* le_pub) {
                 }
             }
 
+            // Passage spontané : un client ne commande plus depuis DELAI_PASSAGE_SERVEUR s -> un serveur vient le voir
+            if (!la_table->passage_demande) {
+                for (unsigned int j = 0; j < la_table->nb_clients; j++) {
+                    if (!la_table->passage_fait[j] && time(NULL) - la_table->derniere_commande[j] > DELAI_PASSAGE_SERVEUR) {
+                        la_table->passage_demande = 1;
+                        serveur_appeler(mon_pub, la_table); // sans condition sur les commandes (ne fait rien si un serveur vient déjà)
+                        printf("[PUB] Un serveur va passer à la %s\n", la_table->nom);
+                        break;
+                    }
+                }
+            }
+
             for (unsigned int j = 0; j < la_table->nb_clients; j++) {
                 if (time(NULL) - la_table->derniere_commande[j] > DELAI_AUCUNE_CONSO) {
                     int socket_client = la_table->clients[j];
@@ -388,6 +516,13 @@ void* surveiller_clients(void* le_pub) {
                     ecrire_log("logs/pub_clients.log", socket_client, "Client renvoyé (ne consomme pas) de la", la_table->nom);
                     j--; // liberer_client_table a mis un autre client à l'indice j
                 }
+            }
+
+            // Demande d'installation : sans veto au bout de DELAI_VOTE s, le nouvel arrivant est accepté
+            if (la_table->demandeur != NULL && time(NULL) - la_table->debut_demande >= DELAI_VOTE) {
+                accepter_demandeur(la_table);
+            } else {
+                verifier_demande_table(la_table);
             }
         }
         pthread_mutex_unlock(&mon_pub->mutex);

@@ -104,4 +104,12 @@ void* serveur_travailler(void* le_serveur);
  */
 void serveur_attendre_commandes(t_serveur* le_serveur);
 
+/**
+ * Le serveur passe à la table et demande aux clients qui ne commandent plus s'ils veulent autre chose.
+ * À appeler avec le mutex du pub verrouillé.
+ * @param le_serveur le serveur qui passe
+ * @param la_table la table visitée
+ */
+void serveur_passer_table(t_serveur* le_serveur, t_table* la_table);
+
 #endif

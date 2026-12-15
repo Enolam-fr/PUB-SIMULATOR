@@ -32,11 +32,13 @@ main.exe : ./build/main.o ./build/client.o ./build/pub.o ./build/table.o ./build
 
 ./build/barman.o : ./src/barman.c ./include/barman.h ./include/commande.h ./include/produit.h ./include/log.h
 	gcc ${opt} ./src/barman.c -o ./build/barman.o
-clean :
-	rm -f ./build/*.o *.exe
-	rm -f ./logs/*.log
+
 ./build/carte.o : ./src/carte.c ./include/carte.h ./include/produit.h
 	gcc ${opt} ./src/carte.c -o ./build/carte.o
 
 ./build/log.o : ./src/log.c ./include/log.h
 	gcc ${opt} ./src/log.c -o ./build/log.o
+
+clean :
+	rm -f ./build/*.o *.exe
+	rm -f ./logs/*.log
