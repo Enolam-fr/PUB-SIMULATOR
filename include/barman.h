@@ -5,15 +5,25 @@
 #include "commande.h"
 #include "produit.h"
 
+struct s_serveur;
+
+typedef struct s_commande_barman {
+    t_commande* commande;
+    struct s_serveur* serveur;
+} t_commande_barman;
+
 typedef struct s_barman {
     pthread_t thread;
-    t_commande** commandes_en_attente;
+    t_commande_barman** commandes_en_attente;
     int nb_commandes;
     t_produit** stock;
     int nb_produits;
     pthread_mutex_t mutex;
     int actif;
 } t_barman;
+
+
+
 /**
  * Instancie un nouvel objet barman
  * @return -> un objet barman
@@ -34,9 +44,10 @@ void* travailler_barman(void* arg);
  * @return Int pour indiquer si l'opération a réussi
  * @param barman : un objet barman
  * @param commane : la commande a lui passé
+ * @param serveur : la provenance de la commande (serveur)
  */
-int ajouter_commande_barman(t_barman* barman, t_commande* commande);
 
+int ajouter_commande_barman(t_barman* barman, t_commande* commande,struct s_serveur* serveur);
 // Arrêter et libérer le barman
 void fermer_barman(t_barman* barman);
 
